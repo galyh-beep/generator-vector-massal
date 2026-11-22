@@ -1,6 +1,6 @@
 # Generator Vector Massal untuk Stock
 
-Buat puluhan sampai ratusan vector SVG untuk microstock dari mode cepat atau daftar prompt, dengan gaya custom, latar transparan, SEO stock, dan unduhan ZIP.
+Buat puluhan sampai ratusan vector SVG untuk microstock dari mode cepat atau daftar prompt, dengan gaya custom, latar transparan, SEO stock, dan unduhan ZIP — plus Mode Ikon untuk membuat ikon aplikasi/web ala Flaticon.
 
 ## Isi file
 - `index.html` — aplikasi lengkap (satu file utama)
@@ -30,6 +30,7 @@ Tutorial langkah-demi-langkah yang lengkap (dari membuat akun GitHub sampai inst
 Di laptop: buka di Chrome/Edge, lalu klik ikon instal di address bar.
 
 ## Yang baru di versi ini
+- **Mode Ikon (baru, cache v13):** mode ketiga di samping Mode Cepat dan Dari Prompt — ikon aplikasi/web ala Flaticon di grid 24×24. Katalog 73 ikon (navigasi, aksi, media, komunikasi, belanja, keamanan, panah) dengan pratinjau SVG langsung + pencarian, atau tulis prompt bebas per baris (kata yang cocok memakai ikon katalognya, kata lain jadi Ikon Umum berhuruf awal). Varian per ikon: Outline/Solid × garis Tipis/Sedang/Tebal × sudut Membulat/Tajam × satu warna atau semua warna palet, 1–24 variasi per ikon (dibatasi kombinasi berbeda yang benar-benar ada: 8–12 per ikon untuk satu warna, 40–60 untuk semua warna palet). Latar transparan bawaan (opsi putih/gelap/warna palet). ZIP berisi SVG tiap varian + PNG 8 ukuran (16, 24, 32, 48, 64, 128, 256, 512 px) + `README-ikon.txt`. Favorit, kunci seed, regenerate satu kartu, hapus, cek duplikasi, SEO, preset, dan riwayat ikut bekerja di Mode Ikon.
 - **Preset & riwayat tersimpan di perangkat:** preset, palet custom, gaya custom, pengaturan terakhir, dan riwayat batch (maks 8) tersimpan di browser perangkat ini lewat localStorage — tetap ada setelah halaman ditutup dan dibuka lagi. Tidak tersinkron antar perangkat, dan di mode privat (incognito) penyimpanan bisa gagal tanpa pesan.
 - **Tooltip di semua tombol:** arahkan kursor ke tombol (desktop/laptop) atau sentuh tombolnya (HP) untuk melihat penjelasan fungsinya.
 - **SEO 6 platform:** panel SEO Stock Otomatis kini punya pilihan Adobe Stock, Shutterstock, Freepik, Canva, Vecteezy, dan Envato Elements, dan ZIP berisi file SEO masing-masing (`seo-adobe-stock.csv`, `seo-shutterstock.csv`, `seo-freepik.txt`, `seo-canva.txt`, `seo-vecteezy.csv`, `seo-envato.txt`). File SVG & PNG hasil generate bisa diunggah langsung ke Canva (Uploads → Upload files) dan dipakai sebagai elemen, stiker, atau logo — juga bisa diimpor ke Figma, Adobe Illustrator, Affinity Designer, dan Inkscape.
