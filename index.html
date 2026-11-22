@@ -242,13 +242,13 @@ textarea:focus,input[type=text]:focus{outline:2px solid var(--accent);outline-of
       </div>
 
       <div class="group hidden" id="iconGroup">
-        <span class="glabel">Katalog ikon — 73 ikon app &amp; web</span>
+        <span class="glabel">Katalog ikon — 89 ikon app &amp; web</span>
         <p class="hint">Pilih ikon dari katalog di bawah dan/atau tulis prompt bebas (satu baris = satu ikon). Ikon digambar di grid 24×24 yang konsisten, latar transparan bawaan, siap dipakai sebagai ikon aplikasi/web.</p>
         <input type="text" id="iconSearch" class="iconsearch" placeholder="Cari ikon… mis. rumah, kunci, keranjang" autocomplete="off">
         <div class="iconcat" id="iconCatalog" style="margin-top:8px"></div>
         <p class="hint" id="iconSelCount" style="margin-top:8px">0 ikon dipilih</p>
         <div class="rowbtns">
-          <button class="linkbtn" id="iconAllBtn" type="button" data-tip="Pilih semua 73 ikon sekaligus.">Pilih semua</button>
+          <button class="linkbtn" id="iconAllBtn" type="button" data-tip="Pilih semua 89 ikon sekaligus.">Pilih semua</button>
           <button class="linkbtn" id="iconNoneBtn" type="button" data-tip="Kosongkan semua pilihan ikon.">Kosongkan</button>
           <button class="linkbtn" id="iconExBtn" type="button" data-tip="Isi prompt ikon dengan 5 contoh siap generate.">Isi contoh ikon</button>
         </div>
@@ -476,7 +476,7 @@ textarea:focus,input[type=text]:focus{outline:2px solid var(--accent);outline-of
           <li>Pakai judul &amp; keyword dari <b>keywords.csv</b> di dalam ZIP untuk tiap file — keyword sudah disesuaikan per jenis desain.</li>
           <li>Generate ulang dengan seed baru untuk memperbanyak variasi satu jenis yang paling laku, dan ganti palet agar seri terlihat berbeda.</li>
           <li><b>Mode Dari Prompt:</b> satu baris = satu desain. Judul file memakai nama batch + slug prompt, dan daftar prompt lengkap tersimpan di <b>prompts.txt</b> dalam ZIP.</li>
-          <li><b>Mode Ikon:</b> ikon aplikasi/web ala Flaticon di grid 24×24 — pilih dari 73 ikon di katalog atau tulis prompt bebas (kata yang cocok memakai ikon katalognya, kata lain jadi Ikon Umum berhuruf awal). Variasikan gaya (Outline/Solid/Keduanya), ketebalan garis, sudut (Membulat/Tajam), dan warna (satu warna atau semua warna palet); latar transparan bawaan. ZIP berisi SVG tiap varian + PNG 8 ukuran (16–512 px) + <b>README-ikon.txt</b>.</li>
+          <li><b>Mode Ikon:</b> ikon aplikasi/web ala Flaticon di grid 24×24 — pilih dari 89 ikon di katalog atau tulis prompt bebas (kata yang cocok memakai ikon katalognya, kata lain jadi Ikon Umum berhuruf awal). Variasikan gaya (Outline/Solid/Keduanya), ketebalan garis, sudut (Membulat/Tajam), dan warna (satu warna atau semua warna palet); latar transparan bawaan. ZIP berisi SVG tiap varian + PNG 8 ukuran (16–512 px) + <b>README-ikon.txt</b>.</li>
           <li><b>Rumusan Prompt 7 unsur:</b> tulis prompt mengikuti rumus <b>Subjek + Warna + Aksi + Setting + Waktu/Suasana + Gaya + Komposisi</b> — contoh: “Satu kucing oren duduk tenang di bawah pohon sakura saat pagi, gaya flat modern, komposisi tengah, latar transparan.” Analisis di bawah daftar prompt menunjukkan unsur yang sudah ada dan yang masih kurang; tombol <b>✨ Perluas prompt</b> melengkapinya otomatis dari gaya &amp; latar yang sedang aktif. Warna subjek (mis. “oren”), aksi (“duduk”, “terbang”), setting (“di kolam”, “di malam hari”), dan komposisi (“close-up”) benar-benar mengubah gambarnya.</li>
           <li><b>Gaya custom jadi prioritas:</b> tulis gayamu sendiri (mis. “ukiyo-e, tinta hitam dan merah”) — warna &amp; teknik yang disebut di situ mengalahkan gaya bawaan dan palet.</li>
           <li><b>Latar Transparan untuk ikon:</b> pilih <b>Latar belakang → Transparan</b> sebelum Generate, terutama di mode Dari Prompt. Hasilnya SVG tanpa rect latar dan PNG ber-alpha — ikon terlihat di galeri di atas pola papan catur dan siap ditempel ke desain, presentasi, atau paket ikon stock. Untuk background &amp; pola penuh, tetap pakai Latar Berwarna.</li>
@@ -499,6 +499,10 @@ textarea:focus,input[type=text]:focus{outline:2px solid var(--accent);outline-of
 
 <script>
 "use strict";
+/* Helper $ harus didefinisikan di paling atas: kode init Mode Ikon (segBind dll.)
+   memanggil $() jauh sebelum baris ini sebelumnya berada (dulu di baris ~3363),
+   sehingga $ masih undefined dan seluruh skrip mati sebelum listener terpasang. */
+var $=function(id){return document.getElementById(id)};
 /* ---------- RNG ---------- */
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function RNG(seed){this.f=mulberry32(seed)}
@@ -1161,7 +1165,23 @@ var ICONS=[
  {id:"chevron-up",label:"Chevron Atas",words:["chevron atas","chevron up"],kw:"chevron up icon, caret up icon"},
  {id:"chevron-down",label:"Chevron Bawah",words:["chevron bawah","chevron down"],kw:"chevron down icon, caret down icon"},
  {id:"chevron-left",label:"Chevron Kiri",words:["chevron kiri","chevron left"],kw:"chevron left icon, caret left icon"},
- {id:"chevron-right",label:"Chevron Kanan",words:["chevron kanan","chevron right"],kw:"chevron right icon, caret right icon"}
+ {id:"chevron-right",label:"Chevron Kanan",words:["chevron kanan","chevron right"],kw:"chevron right icon, caret right icon"},
+ {id:"stop",label:"Berhenti",words:["berhenti","stop"],kw:"stop icon, square stop icon, media stop icon"},
+ {id:"shuffle",label:"Acak",words:["acak","shuffle","kocok"],kw:"shuffle icon, random icon, mix icon"},
+ {id:"repeat",label:"Ulang",words:["ulang","repeat","putar ulang"],kw:"repeat icon, loop icon, replay icon"},
+ {id:"headset",label:"Headset",words:["headset","headphone","earphone"],kw:"headset icon, headphones icon, earphones icon"},
+ {id:"bag",label:"Tas Belanja",words:["tas belanja","shopping bag","kantong belanja","tas"],kw:"shopping bag icon, bag icon, retail bag icon"},
+ {id:"trophy",label:"Trofi",words:["trofi","trophy","piala"],kw:"trophy icon, award icon, winner cup icon"},
+ {id:"battery",label:"Baterai",words:["baterai","battery","daya"],kw:"battery icon, power icon, charge icon"},
+ {id:"bluetooth",label:"Bluetooth",words:["bluetooth"],kw:"bluetooth icon, wireless icon, connection icon"},
+ {id:"zoom-in",label:"Perbesar",words:["perbesar","zoom in","zoom"],kw:"zoom in icon, magnifier plus icon, enlarge icon"},
+ {id:"zoom-out",label:"Perkecil",words:["perkecil","zoom out"],kw:"zoom out icon, magnifier minus icon, shrink icon"},
+ {id:"undo",label:"Urungkan",words:["urungkan","undo","batalkan"],kw:"undo icon, back arrow icon, revert icon"},
+ {id:"redo",label:"Ulangi",words:["ulangi","redo"],kw:"redo icon, forward arrow icon, repeat action icon"},
+ {id:"dislike",label:"Tidak Suka",words:["tidak suka","dislike","jempol bawah"],kw:"dislike icon, thumbs down icon, unlike icon"},
+ {id:"video-call",label:"Panggilan Video",words:["panggilan video","video call","telekonferensi","konferensi video"],kw:"video call icon, video conference icon, meeting icon"},
+ {id:"laptop",label:"Monitor / Laptop",words:["monitor","laptop","layar","komputer"],kw:"monitor icon, laptop icon, computer screen icon"},
+ {id:"fingerprint",label:"Sidik Jari",words:["sidik jari","fingerprint"],kw:"fingerprint icon, biometric icon, touch id icon"}
 ];
 var ICON_SHAPES={
  home:[["p","M12 3l9 7.5h-2.5V21h-13V10.5H3Z","a"]],
@@ -1235,7 +1255,23 @@ var ICON_SHAPES={
  "chevron-up":[["pl","6,14.5 12,8.5 18,14.5","l"]],
  "chevron-down":[["pl","6,9.5 12,15.5 18,9.5","l"]],
  "chevron-left":[["pl","14.5,6 8.5,12 14.5,18","l"]],
- "chevron-right":[["pl","9.5,6 15.5,12 9.5,18","l"]]
+ "chevron-right":[["pl","9.5,6 15.5,12 9.5,18","l"]],
+ stop:[["r",6,6,12,12,2,"a"]],
+ shuffle:[["pl","16,3 21,3 21,8","l"],["l",4,20,21,3,"l"],["pl","21,16 21,21 16,21","l"],["l",15,15,21,21,"l"],["l",4,4,9,9,"l"]],
+ repeat:[["pl","17,2.5 21,6 17,9.5","l"],["p","M3.5 10V8a4 4 0 0 1 4-4h10","l"],["pl","7,21.5 3,18 7,14.5","l"],["p","M20.5 14v2a4 4 0 0 1-4 4H7","l"]],
+ headset:[["p","M4.5 14a7.5 7.5 0 0 1 15 0","l"],["r",3,13,4,6,1.5,"a"],["r",17,13,4,6,1.5,"a"],["p","M19 19v.5a2.5 2.5 0 0 1-2.5 2.5H15","l"]],
+ bag:[["p","M5 8h14l-1.2 11.8a2 2 0 0 1-2 1.7H8.2a2 2 0 0 1-2-1.7Z","a"],["p","M8.5 10.5V6.8a3.5 3.5 0 0 1 7 0v3.7","l"]],
+ trophy:[["p","M7 4h10v5a5 5 0 0 1-10 0Z","a"],["p","M7 6H5a3 3 0 0 0 3 4","l"],["p","M17 6h2a3 3 0 0 1-3 4","l"],["p","M12 14v6.5","l"],["l",8.5,20.5,15.5,20.5,"l"]],
+ battery:[["r",2.5,8,17,8,2,"a"],["r",21.2,10.8,2,2.4,0.8,"a"],["r",5,10.5,6,3,0.8,"x"]],
+ bluetooth:[["pl","6.5,7 17.5,17 12,22 12,2 17.5,7 6.5,17","l"]],
+ "zoom-in":[["c",11,11,6.5,"a"],["l",15.8,15.8,20.5,20.5,"l"],["l",8,11,14,11,"x"],["l",11,8,11,14,"x"]],
+ "zoom-out":[["c",11,11,6.5,"a"],["l",15.8,15.8,20.5,20.5,"l"],["l",8,11,14,11,"x"]],
+ undo:[["pl","9,14 4,9 9,4","l"],["p","M20 20v-6a4 4 0 0 0-4-4H4","l"]],
+ redo:[["pl","15,14 20,9 15,4","l"],["p","M4 20v-6a4 4 0 0 1 4-4h20","l"]],
+ dislike:[["p","M6 4h10a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-3.6l-1 4.8A2 2 0 0 1 9.5 19.5 2 2 0 0 1 7.4 17.6L7 14H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z","a"]],
+ "video-call":[["r",2.5,5,19,14,2,"a"],["c",12,11,2.6,"x"],["p","M7.5 16.5c.8-2.6 2.4-4 4.5-4s3.7 1.4 4.5 4","x"]],
+ laptop:[["r",3.5,4.5,17,12,2,"a"],["l",12,16.5,12,19.5,"l"],["l",8,19.5,16,19.5,"l"]],
+ fingerprint:[["p","M5.5 12a6.5 6.5 0 0 1 13 0c0 2.8-.6 5.3-1.4 7.3","l"],["p","M8.5 12a3.5 3.5 0 0 1 7 0c0 2-.3 3.8-.9 5.6","l"],["p","M12 12v2.5","l"],["l",9.5,19.8,9.5,21.5,"l"],["l",14.5,19.8,14.5,21.5,"l"]]
 };
 function iconById(id){for(var i=0;i<ICONS.length;i++)if(ICONS[i].id===id)return ICONS[i];return null;}
 function iconLum(hex){var h=String(hex||"#000000").replace("#","");if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];var r=parseInt(h.substr(0,2),16)/255,g=parseInt(h.substr(2,2),16)/255,b=parseInt(h.substr(4,2),16)/255;return 0.2126*r+0.7152*g+0.0722*b;}
@@ -3360,7 +3396,6 @@ function genPromptSVG(r,w,h,pal,uid,eff,subjId,spec,seed){
 /* ---------- State & UI ---------- */
 var state={items:[],selected:new Set(TYPE_KEYS),complexity:"med",formats:new Set(["svg","png"]),seedBase:Date.now(),mode:"cepat",style:"bebas",lastStyleName:"",modeUsed:"cepat",transparent:false,lastTransparent:false,presets:[],history:[],favOnly:false,seoPlatform:"adobe",customPal:false,itemSeq:0,dupMap:{},iconStyle:"both",iconWeight:"semua",iconCorner:"keduanya",iconColor:"satu",iconBg:"transparent",iconSelected:new Set(["home","search","settings"])};
 var deferredPrompt=null;
-var $=function(id){return document.getElementById(id)};
 
 var chipsEl=$("typeChips");
 TYPE_KEYS.forEach(function(k){
