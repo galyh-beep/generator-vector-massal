@@ -158,6 +158,12 @@ textarea:focus,input[type=text]:focus{outline:2px solid var(--accent);outline-of
 .cardbtns2 button{flex:1;border-radius:9px;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);font-weight:800;font-size:12px;min-height:38px;padding:4px}
 .cardbtns2 button.on{background:var(--accent2);border-color:var(--accent2);color:#1a1200}
 .tag.dup{background:#fde8e0;color:#8a2a12}
+.tag.stock-ok{background:#e3f6e8;color:#14532d}
+.tag.stock-warn{background:#fff3cd;color:#7a5200}
+.tag.stock-fail{background:#fde8e0;color:#8a2a12}
+.stockdetail{font-size:12px;line-height:1.55;background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin:8px 0 0}
+.stockdetail li{margin-left:16px}
+@media(prefers-color-scheme:dark){.tag.stock-ok{background:#12351f;color:#a7e8b8}.tag.stock-warn{background:#3a2c10;color:#ffd98a}.tag.stock-fail{background:#3a1d14;color:#ffb59d}}
 @media(prefers-color-scheme:dark){.tag.dup{background:#3a1d14;color:#ffb59d}}
 .seopanel{margin-bottom:14px}
 .seopanel .cardbody{padding:14px 16px}
@@ -172,7 +178,7 @@ textarea:focus,input[type=text]:focus{outline:2px solid var(--accent);outline-of
 <div class="wrap">
   <header class="top">
     <h1>Generator Vector Massal<br>untuk Stock</h1>
-    <p class="lede">Halo Ardian — buat <strong>puluhan sampai ratusan vector SVG</strong> sekaligus untuk microstock. Sekarang bisa <strong>berdasarkan daftar prompt kamu sendiri</strong> (satu baris = satu desain, dari puluhan subjek yang dikenali), dengan <strong>nama batch kustom</strong>, pilihan <strong>gaya vector bawaan</strong>, dan <strong>gaya versi kamu sendiri</strong> — misalnya “ukiyo-e, tinta hitam dan merah” — yang jadi prioritas. Kini bisa <strong>diinstal sebagai aplikasi</strong> di Android &amp; laptop, lengkap dengan <strong>rumusan prompt 7 unsur</strong>, <strong>preset &amp; riwayat</strong>, <strong>SEO stock otomatis</strong> (Adobe / Shutterstock / Freepik / Canva / Vecteezy / Envato), <strong>kurasi favorit sebelum ZIP</strong>, <strong>import prompt .txt/.csv</strong>, <strong>palet custom</strong>, dan <strong>cek duplikasi</strong>. Untuk <strong>ikon &amp; stiker</strong>, pilih <strong>latar belakang Transparan</strong> agar SVG &amp; PNG-nya tanpa latar dan siap ditempel di mana saja. Unduh satu per satu, atau <strong>semua sekaligus dalam satu file ZIP</strong> (SVG + PNG + daftar keyword untuk upload stock).</p>
+    <p class="lede">Halo Ardian — buat <strong>puluhan sampai ratusan vector SVG</strong> sekaligus untuk microstock. Sekarang bisa <strong>berdasarkan daftar prompt kamu sendiri</strong> (satu baris = satu desain, dari puluhan subjek yang dikenali), dengan <strong>nama batch kustom</strong>, pilihan <strong>gaya vector bawaan</strong>, dan <strong>gaya versi kamu sendiri</strong> — misalnya “ukiyo-e, tinta hitam dan merah” — yang jadi prioritas. Kini bisa <strong>diinstal sebagai aplikasi</strong> di Android &amp; laptop, lengkap dengan <strong>rumusan prompt 7 unsur</strong>, <strong>preset &amp; riwayat</strong>, <strong>SEO stock otomatis</strong> (Adobe / Shutterstock / Freepik / Canva / Vecteezy / Envato), <strong>kurasi favorit sebelum ZIP</strong>, <strong>import prompt .txt/.csv</strong>, <strong>palet custom</strong>, dan <strong>cek duplikasi</strong>. Untuk <strong>ikon &amp; stiker</strong>, pilih <strong>latar belakang Transparan</strong> agar SVG &amp; PNG-nya tanpa latar dan siap ditempel di mana saja. Unduh satu per satu, atau <strong>semua sekaligus dalam satu file ZIP</strong> (SVG + PNG + EPS 10 + daftar keyword untuk upload stock).</p>
   </header>
 
   <div class="installbar" id="installBar">
@@ -412,8 +418,9 @@ textarea:focus,input[type=text]:focus{outline:2px solid var(--accent);outline-of
         <div class="seg seg2" id="fmtSeg">
           <button type="button" data-v="svg" aria-pressed="true" data-tip="Sertakan file SVG di ZIP — vector yang bisa diedit dan diskalakan tanpa pecah.">SVG ✓</button>
           <button type="button" data-v="png" aria-pressed="true" data-tip="Sertakan file PNG di ZIP — gambar resolusi tinggi sesuai Resolusi Export PNG.">PNG ✓</button>
+          <button type="button" data-v="eps" aria-pressed="true" data-tip="Sertakan file EPS 10 di ZIP — format vector Adobe Stock / Shutterstock, kompatibel Adobe Illustrator 10, tanpa konversi manual. Transparansi &amp; gradasi diratakan (flatten).">EPS 10 ✓</button>
         </div>
-        <p class="hint" style="margin-top:8px">ZIP juga berisi <b>keywords.csv</b> (judul, prompt, gaya, batch + keyword stock per file), <b>prompts.txt</b> (khusus mode prompt), dan README lisensi. PNG dirender mengikuti pilihan Resolusi Export PNG (sampai 4000 px). ZIP juga berisi file SEO per platform: seo-adobe-stock.csv, seo-shutterstock.csv, seo-freepik.txt, seo-canva.txt, seo-vecteezy.csv, seo-envato.txt.</p>
+        <p class="hint" style="margin-top:8px">ZIP juga berisi <b>EPS 10</b> per berkas (folder eps/), <b>cek-kelayakan-adobe-stock.txt</b> (verdict Siap upload / Perlu perhatian / Belum siap per berkas), <b>keywords.csv</b> (judul, prompt, gaya, batch + keyword stock per file), <b>prompts.txt</b> (khusus mode prompt), dan README lisensi. PNG dirender mengikuti pilihan Resolusi Export PNG (sampai 4000 px). ZIP juga berisi file SEO per platform: seo-adobe-stock.csv, seo-shutterstock.csv, seo-freepik.txt, seo-canva.txt, seo-vecteezy.csv, seo-envato.txt.</p>
       </div>
 
       <div class="group">
@@ -447,9 +454,11 @@ textarea:focus,input[type=text]:focus{outline:2px solid var(--accent);outline-of
         <button type="button" id="zipFavBtn" data-tip="Unduh ZIP berisi hanya kartu favorit.">⬇ ZIP hanya favorit</button>
         <button type="button" id="dropNonFavBtn" data-tip="Hapus semua kartu yang bukan favorit dari galeri.">Hapus yang bukan favorit</button>
         <button type="button" id="dupCheckBtn" data-tip="Tandai kartu yang terlalu mirip satu sama lain, supaya tidak dobel saat upload ke stock.">🔍 Cek duplikasi</button>
+        <button type="button" id="stockCheckBtn" data-tip="Periksa kelayakan semua berkas untuk Adobe Stock (raster, path terbuka, anchor, ukuran artboard, ukuran EPS) dan tampilkan ringkasannya.">✓ Cek kelayakan stock</button>
         <span class="meta" id="curMeta" style="font-size:13px;color:var(--muted)">Tandai ★ pada kartu yang bagus, kunci 🔒 seed yang mau dipertahankan, ↻ untuk regenerate satu kartu, ✕ untuk menghapusnya.</span>
       </div>
       <div class="dupwarn hidden" id="dupWarn"></div>
+      <div class="dupwarn hidden" id="stockSummary"></div>
       <div class="panel seopanel" id="seoPanel">
         <div class="cardbody">
           <b>SEO Stock Otomatis</b>
@@ -472,7 +481,7 @@ textarea:focus,input[type=text]:focus{outline:2px solid var(--accent);outline-of
       <div class="note">
         <b>Tips upload ke microstock (Adobe Stock, Shutterstock, Freepik, Vecteezy):</b>
         <ul>
-          <li><b>SVG</b> adalah format vector utama — bisa diskalakan tanpa pecah. Untuk Adobe Stock / Shutterstock yang meminta EPS, buka SVG di Adobe Illustrator / Inkscape lalu simpan sebagai <b>EPS 10</b>.</li>
+          <li><b>EPS 10</b> kini dibuat otomatis — tiap desain ikut diekspor sebagai <b>.eps versi 10</b> (folder eps/ di ZIP, tombol ⬇ EPS 10 per kartu, dan centang “EPS 10” di Isi ZIP), kompatibel Adobe Illustrator 10, <b>tanpa konversi manual</b> dari SVG. Transparansi &amp; gradasi diratakan (flatten) mengikuti aturan EPS 10 — lihat lencana kelayakan di tiap kartu dan <b>cek-kelayakan-adobe-stock.txt</b> di ZIP. <b>SVG</b> tetap format vector utama yang bisa diskalakan tanpa pecah.</li>
           <li>Pakai judul &amp; keyword dari <b>keywords.csv</b> di dalam ZIP untuk tiap file — keyword sudah disesuaikan per jenis desain.</li>
           <li>Generate ulang dengan seed baru untuk memperbanyak variasi satu jenis yang paling laku, dan ganti palet agar seri terlihat berbeda.</li>
           <li><b>Mode Dari Prompt:</b> satu baris = satu desain. Judul file memakai nama batch + slug prompt, dan daftar prompt lengkap tersimpan di <b>prompts.txt</b> dalam ZIP.</li>
@@ -3393,8 +3402,570 @@ function genPromptSVG(r,w,h,pal,uid,eff,subjId,spec,seed){
   return injectOverlay(svg,r,w,h,eff,pal);
 }
 
+/* ---------- EPS 10 + Cek kelayakan Adobe Stock (port statis v15) ----------
+   Konverter SVG -> EPS 10 vanilla JS, mengikuti aturan inspeksi versi Muse:
+   header EPSF-3.0, BoundingBox = dimensi piksel, parser path lengkap
+   (M/L/H/V/C/S/Q/T/A, busur -> kubik), rect/circle/ellipse/line/polyline/
+   polygon, transform 2D, flatten transparansi (blend ke latar artboard),
+   gradien radial -> 12 pita konsentris, gradien linear -> warna rata-rata
+   titik tengah, mask -> clip path even-odd. Setiap langkah flattening
+   mencatat warning yang dikembalikan ke pemanggil. EPS 10 TIDAK
+   mempertahankan transparansi/gradasi hidup-hidup.
+   Catatan kejujuran: tidak ada Ghostscript/Illustrator di lingkungan ini,
+   validitas EPS hanya dicek struktural (header, BoundingBox, keseimbangan
+   gsave/grestore, tanpa undefined/NaN). Konfirmasi akhir tetap membuka
+   satu .eps di Illustrator/Inkscape. */
+function epsFmt(n){var v=Math.round(n*1000)/1000;if(v===0)v=0;return String(v)}
+function epsFmt3(n){var v=Math.round(n*1000)/1000;if(v===0)v=0;return v.toFixed(3)}
+var EPS_NAMED_COLORS={black:"#000000",white:"#ffffff",red:"#ff0000",green:"#008000",blue:"#0000ff",yellow:"#ffff00",orange:"#ffa500",purple:"#800080",pink:"#ffc0cb",brown:"#a52a2a",gray:"#808080",grey:"#808080",cyan:"#00ffff",magenta:"#ff00ff",lime:"#00ff00",navy:"#000080",teal:"#008080",maroon:"#800000",olive:"#808000",silver:"#c0c0c0",gold:"#ffd700",coral:"#ff7f50",salmon:"#fa8072",khaki:"#f0e68c",indigo:"#4b0082",violet:"#ee82ee",beige:"#f5f5dc",ivory:"#fffff0",transparent:null};
+function epsParseColor(s){
+  if(s==null)return null;
+  s=String(s).trim().toLowerCase();
+  if(!s||s==="none")return null;
+  if(s==="transparent")return null;
+  if(EPS_NAMED_COLORS.hasOwnProperty(s))return epsParseColor(EPS_NAMED_COLORS[s]);
+  var m=s.match(/^#([0-9a-f]{3})$/);
+  if(m)return {r:parseInt(m[1][0]+m[1][0],16),g:parseInt(m[1][1]+m[1][1],16),b:parseInt(m[1][2]+m[1][2],16)};
+  m=s.match(/^#([0-9a-f]{6})$/);
+  if(m)return {r:parseInt(m[1].substr(0,2),16),g:parseInt(m[1].substr(2,2),16),b:parseInt(m[1].substr(4,2),16)};
+  m=s.match(/^rgba?\(([^)]+)\)$/);
+  if(m){var p=m[1].split(",");return {r:+p[0]||0,g:+p[1]||0,b:+p[2]||0}}
+  return null;
+}
+function epsBlend(fg,bg,a){return {r:Math.round(fg.r*a+bg.r*(1-a)),g:Math.round(fg.g*a+bg.g*(1-a)),b:Math.round(fg.b*a+bg.b*(1-a))}}
+function epsRgb(c){return epsFmt3(c.r/255)+" "+epsFmt3(c.g/255)+" "+epsFmt3(c.b/255)}
+function epsNum(v){var n=parseFloat(v);return isNaN(n)?0:n}
+/* Matriks affine SVG [a,b,c,d,e,f]: x'=a*x+c*y+e, y'=b*x+d*y+f */
+function epsMatIdentity(){return [1,0,0,1,0,0]}
+function epsMatMul(m,n){return [m[0]*n[0]+m[2]*n[1],m[1]*n[0]+m[3]*n[1],m[0]*n[2]+m[2]*n[3],m[1]*n[2]+m[3]*n[3],m[0]*n[4]+m[2]*n[5]+m[4],m[1]*n[4]+m[3]*n[5]+m[5]]}
+function epsMatApply(m,x,y){return [m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]]}
+function epsMatScale(m){return Math.sqrt(Math.abs(m[0]*m[3]-m[1]*m[2]))||1}
+function epsParseTransform(str){
+  var total=epsMatIdentity();
+  if(!str)return total;
+  var re=/([a-zA-Z]+)\s*\(([^)]*)\)/g,mm;
+  while((mm=re.exec(str))){
+    var fn=mm[1],nums=mm[2].split(/[\s,]+/).filter(function(x){return x!==""}).map(parseFloat),m=null;
+    if(fn==="translate")m=[1,0,0,1,nums[0]||0,nums.length>1?nums[1]:0];
+    else if(fn==="scale")m=[nums[0]||1,0,0,nums.length>1?nums[1]:nums[0]||1,0,0];
+    else if(fn==="rotate"){var a=(nums[0]||0)*Math.PI/180,co=Math.cos(a),si=Math.sin(a);
+      if(nums.length>2){var cx=nums[1],cy=nums[2];m=epsMatMul(epsMatMul([1,0,0,1,cx,cy],[co,si,-si,co,0,0]),[1,0,0,1,-cx,-cy]);}
+      else m=[co,si,-si,co,0,0];}
+    else if(fn==="skewX"){var t=Math.tan((nums[0]||0)*Math.PI/180);m=[1,0,t,1,0,0]}
+    else if(fn==="skewY"){var t2=Math.tan((nums[0]||0)*Math.PI/180);m=[1,t2,0,1,0,0]}
+    else if(fn==="matrix"&&nums.length>=6)m=[nums[0],nums[1],nums[2],nums[3],nums[4],nums[5]];
+    if(m)total=epsMatMul(total,m);
+  }
+  return total;
+}
+/* Parser XML tulisan tangan: cukup untuk SVG hasil generate (tanpa namespace aneh). */
+function epsParseXml(src){
+  var root={tag:"#root",attrs:{},children:[],text:""};
+  var stack=[root],i=0,n=src.length;
+  while(i<n){
+    var lt=src.indexOf("<",i);
+    if(lt<0)break;
+    if(lt>i){var tx=src.slice(i,lt);if(tx.trim())stack[stack.length-1].text+=tx;}
+    if(src.substr(lt,4)==="<!--"){var e=src.indexOf("-->",lt+4);i=e<0?n:e+3;continue}
+    if(src.substr(lt,2)==="<?"||src.substr(lt,2)==="<!"){var e2=src.indexOf(">",lt+2);i=e2<0?n:e2+1;continue}
+    var gt=src.indexOf(">",lt);
+    if(gt<0)break;
+    var inner=src.slice(lt+1,gt);
+    if(inner.charAt(0)==="/"){stack.pop();i=gt+1;continue}
+    var selfClose=/\/\s*$/.test(inner);
+    if(selfClose)inner=inner.replace(/\/\s*$/,"");
+    var sp=inner.search(/\s/);
+    var tag=sp<0?inner:inner.slice(0,sp);
+    var attrs={};
+    var ar=/([A-Za-z_:][\w:.\-]*)\s*=\s*"([^"]*)"|([A-Za-z_:][\w:.\-]*)\s*=\s*'([^']*)'/g,am;
+    while((am=ar.exec(inner))){attrs[am[1]||am[3]]=am[2]!==undefined?am[2]:am[4]}
+    var node={tag:tag,attrs:attrs,children:[],text:""};
+    stack[stack.length-1].children.push(node);
+    if(!selfClose)stack.push(node);
+    i=gt+1;
+  }
+  return root;
+}
+function epsWalk(node,fn){fn(node);for(var k=0;k<node.children.length;k++)epsWalk(node.children[k],fn)}
+/* ---- Parser path SVG -> segmen kubik ---- */
+function epsArcToCubics(x1,y1,rx,ry,phi,largeArc,sweep,x2,y2){
+  var out=[];
+  rx=Math.abs(rx);ry=Math.abs(ry);
+  if(rx===0||ry===0){out.push([x1,y1,x2,y2,x2,y2]);return out}
+  var phir=phi*Math.PI/180,cosphi=Math.cos(phir),sinphi=Math.sin(phir);
+  var dx=(x1-x2)/2,dy=(y1-y2)/2;
+  var x1p=cosphi*dx+sinphi*dy,y1p=-sinphi*dx+cosphi*dy;
+  var lam=(x1p*x1p)/(rx*rx)+(y1p*y1p)/(ry*ry);
+  if(lam>1){var s=Math.sqrt(lam);rx*=s;ry*=s}
+  var num=rx*rx*ry*ry-rx*rx*y1p*y1p-ry*ry*x1p*x1p,den=rx*rx*y1p*y1p+ry*ry*x1p*x1p;
+  var co=num/den;co=co<0?0:Math.sqrt(co);
+  if(largeArc===sweep)co=-co;
+  var cxp=co*rx*y1p/ry,cyp=-co*ry*x1p/rx;
+  var cx=cosphi*cxp-sinphi*cyp+(x1+x2)/2,cy=sinphi*cxp+cosphi*cyp+(y1+y2)/2;
+  function ang(ux,uy,vx,vy){var d=(ux*vx+uy*vy)/(Math.sqrt(ux*ux+uy*uy)*Math.sqrt(vx*vx+vy*vy));d=Math.max(-1,Math.min(1,d));var a=Math.acos(d);if(ux*vy-uy*vx<0)a=-a;return a}
+  var ux=(x1p-cxp)/rx,uy=(y1p-cyp)/ry,vx=(-x1p-cxp)/rx,vy=(-y1p-cyp)/ry;
+  var th1=ang(1,0,ux,uy),dth=ang(ux,uy,vx,vy);
+  if(!sweep&&dth>0)dth-=2*Math.PI;
+  if(sweep&&dth<0)dth+=2*Math.PI;
+  var segs=Math.max(1,Math.ceil(Math.abs(dth)/(Math.PI/2)));
+  for(var i=0;i<segs;i++){
+    var a0=th1+(dth/segs)*i,a1=th1+(dth/segs)*(i+1);
+    var k=4/3*Math.tan((a1-a0)/4);
+    function pt(a){return [cx+rx*Math.cos(a)*cosphi-ry*Math.sin(a)*sinphi,cy+rx*Math.cos(a)*sinphi+ry*Math.sin(a)*cosphi]}
+    var p0=pt(a0),p3=pt(a1);
+    var c1=[p0[0]+k*(-rx*Math.sin(a0)*cosphi-ry*Math.cos(a0)*sinphi),p0[1]+k*(-rx*Math.sin(a0)*sinphi+ry*Math.cos(a0)*cosphi)];
+    var c2=[p3[0]-k*(-rx*Math.sin(a1)*cosphi-ry*Math.cos(a1)*sinphi),p3[1]-k*(-rx*Math.sin(a1)*sinphi+ry*Math.cos(a1)*cosphi)];
+    out.push([c1[0],c1[1],c2[0],c2[1],p3[0],p3[1]]);
+  }
+  return out;
+}
+function epsParsePath(d){
+  var segs=[],closed=false,anchorCount=0;
+  if(!d)return {segs:segs,closed:closed,anchorCount:anchorCount};
+  var toks=d.match(/[MmLlHhVvCcSsQqTtAaZz]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g)||[];
+  var cx=0,cy=0,sx=0,sy=0,cmd="",prevCmd="",prevCx2=null,prevCy2=null,prevQx=null,prevQy=null,idx=0;
+  function num(){return parseFloat(toks[idx++])}
+  function isCmd(t){return /^[A-Za-z]$/.test(t)}
+  while(idx<toks.length){
+    var t=toks[idx];
+    if(isCmd(t)){cmd=t;idx++;if(cmd==="Z"||cmd==="z"){closed=true;segs.push({type:"Z"});cx=sx;cy=sy;prevCmd=cmd;prevCx2=prevCy2=prevQx=prevQy=null;continue}}
+    var rel=cmd===cmd.toLowerCase();
+    var abs=function(x,y){return rel?[cx+x,cy+y]:[x,y]};
+    if(cmd==="M"||cmd==="m"){
+      var p=abs(num(),num());cx=p[0];cy=p[1];sx=cx;sy=cy;segs.push({type:"M",pts:[[cx,cy]]});anchorCount++;
+      cmd=rel?"l":"L";
+      while(idx<toks.length&&!isCmd(toks[idx])){var p2=abs(num(),num());cx=p2[0];cy=p2[1];segs.push({type:"L",pts:[[cx,cy]]});anchorCount++;}
+      prevCmd="M";prevCx2=prevCy2=prevQx=prevQy=null;
+    }else if(cmd==="L"||cmd==="l"){
+      while(idx<toks.length&&!isCmd(toks[idx])){var p3=abs(num(),num());cx=p3[0];cy=p3[1];segs.push({type:"L",pts:[[cx,cy]]});anchorCount++;}
+      prevCmd="L";prevCx2=prevCy2=prevQx=prevQy=null;
+    }else if(cmd==="H"||cmd==="h"){
+      while(idx<toks.length&&!isCmd(toks[idx])){var v=num();cx=rel?cx+v:v;segs.push({type:"L",pts:[[cx,cy]]});anchorCount++;}
+      prevCmd="H";prevCx2=prevCy2=prevQx=prevQy=null;
+    }else if(cmd==="V"||cmd==="v"){
+      while(idx<toks.length&&!isCmd(toks[idx])){var v2=num();cy=rel?cy+v2:v2;segs.push({type:"L",pts:[[cx,cy]]});anchorCount++;}
+      prevCmd="V";prevCx2=prevCy2=prevQx=prevQy=null;
+    }else if(cmd==="C"||cmd==="c"){
+      while(idx<toks.length&&!isCmd(toks[idx])){
+        var c1=abs(num(),num()),c2=abs(num(),num()),p4=abs(num(),num());
+        segs.push({type:"C",pts:[c1,c2,p4]});anchorCount+=3;prevCx2=c2[0];prevCy2=c2[1];cx=p4[0];cy=p4[1];}
+      prevCmd="C";prevQx=prevQy=null;
+    }else if(cmd==="S"||cmd==="s"){
+      while(idx<toks.length&&!isCmd(toks[idx])){
+        var r1=(prevCmd==="C"||prevCmd==="S")&&prevCx2!==null?[2*cx-prevCx2,2*cy-prevCy2]:[cx,cy];
+        var c22=abs(num(),num()),p5=abs(num(),num());
+        segs.push({type:"C",pts:[r1,c22,p5]});anchorCount+=3;prevCx2=c22[0];prevCy2=c22[1];cx=p5[0];cy=p5[1];}
+      prevCmd="S";prevQx=prevQy=null;
+    }else if(cmd==="Q"||cmd==="q"){
+      while(idx<toks.length&&!isCmd(toks[idx])){
+        var q=abs(num(),num()),p6=abs(num(),num());
+        var qc1=[cx+2/3*(q[0]-cx),cy+2/3*(q[1]-cy)],qc2=[p6[0]+2/3*(q[0]-p6[0]),p6[1]+2/3*(q[1]-p6[1])];
+        segs.push({type:"C",pts:[qc1,qc2,p6]});anchorCount+=2;prevQx=q[0];prevQy=q[1];cx=p6[0];cy=p6[1];}
+      prevCmd="Q";prevCx2=prevCy2=null;
+    }else if(cmd==="T"||cmd==="t"){
+      while(idx<toks.length&&!isCmd(toks[idx])){
+        var rq=(prevCmd==="Q"||prevCmd==="T")&&prevQx!==null?[2*cx-prevQx,2*cy-prevQy]:[cx,cy];
+        var p7=abs(num(),num());
+        var tc1=[cx+2/3*(rq[0]-cx),cy+2/3*(rq[1]-cy)],tc2=[p7[0]+2/3*(rq[0]-p7[0]),p7[1]+2/3*(rq[1]-p7[1])];
+        segs.push({type:"C",pts:[tc1,tc2,p7]});anchorCount+=2;prevQx=rq[0];prevQy=rq[1];cx=p7[0];cy=p7[1];}
+      prevCmd="T";prevCx2=prevCy2=null;
+    }else if(cmd==="A"||cmd==="a"){
+      while(idx<toks.length&&!isCmd(toks[idx])){
+        var rx=num(),ry=num(),phi=num(),laf=num(),sf=num(),p8=abs(num(),num());
+        var cubes=epsArcToCubics(cx,cy,rx,ry,phi,laf,sf,p8[0],p8[1]);
+        for(var a2=0;a2<cubes.length;a2++){var cb=cubes[a2];segs.push({type:"C",pts:[[cb[0],cb[1]],[cb[2],cb[3]],[cb[4],cb[5]]]});anchorCount+=3;}
+        cx=p8[0];cy=p8[1];}
+      prevCmd="A";prevCx2=prevCy2=prevQx=prevQy=null;
+    }else{idx++}
+  }
+  return {segs:segs,closed:closed,anchorCount:anchorCount};
+}
+function epsEllipseSegs(cx,cy,rx,ry){
+  var k=0.5522847498307936,segs=[];
+  var pts=[[cx+rx,cy],[cx+rx,cy+ry*k],[cx+rx*k,cy+ry],[cx,cy+ry],[-1,0]];
+  segs.push({type:"M",pts:[[cx+rx,cy]]});
+  segs.push({type:"C",pts:[[cx+rx,cy+ry*k],[cx+rx*k,cy+ry],[cx,cy+ry]]});
+  segs.push({type:"C",pts:[[cx-rx*k,cy+ry],[cx-rx,cy+ry*k],[cx-rx,cy]]});
+  segs.push({type:"C",pts:[[cx-rx,cy-ry*k],[cx-rx*k,cy-ry],[cx,cy-ry]]});
+  segs.push({type:"C",pts:[[cx+rx*k,cy-ry],[cx+rx,cy-ry*k],[cx+rx,cy]]});
+  segs.push({type:"Z"});
+  return segs;
+}
+function epsShapeSegs(tag,attrs){
+  var x=epsNum(attrs.x||0),y=epsNum(attrs.y||0);
+  if(tag==="rect"){
+    var w=epsNum(attrs.width||0),h=epsNum(attrs.height||0),rx=epsNum(attrs.rx||attrs["rx"]||0),ry=epsNum(attrs.ry||attrs["ry"]||rx);
+    if(rx<=0&&ry<=0)return {segs:[{type:"M",pts:[[x,y]]},{type:"L",pts:[[x+w,y]]},{type:"L",pts:[[x+w,y+h]]},{type:"L",pts:[[x,y+h]]},{type:"Z"}],closed:true,anchorCount:4};
+    rx=Math.min(rx,w/2);ry=Math.min(ry,h/2);
+    var k=0.5522847498307936,segs=[];
+    segs.push({type:"M",pts:[[x+rx,y]]});
+    segs.push({type:"L",pts:[[x+w-rx,y]]});
+    segs.push({type:"C",pts:[[x+w-rx*k,y],[x+w,y+ry*k],[x+w,y+ry]]});
+    segs.push({type:"L",pts:[[x+w,y+h-ry]]});
+    segs.push({type:"C",pts:[[x+w,y+h-ry*k],[x+w-rx*k,y+h],[x+w-rx,y+h]]});
+    segs.push({type:"L",pts:[[x+rx,y+h]]});
+    segs.push({type:"C",pts:[[x+rx*k,y+h],[x,y+h-ry*k],[x,y+h-ry]]});
+    segs.push({type:"L",pts:[[x,y+ry]]});
+    segs.push({type:"C",pts:[[x,y+ry*k],[x+rx*k,y],[x+rx,y]]});
+    segs.push({type:"Z"});
+    return {segs:segs,closed:true,anchorCount:12};
+  }
+  if(tag==="circle")return {segs:epsEllipseSegs(epsNum(attrs.cx||0),epsNum(attrs.cy||0),epsNum(attrs.r||0),epsNum(attrs.r||0)),closed:true,anchorCount:4};
+  if(tag==="ellipse")return {segs:epsEllipseSegs(epsNum(attrs.cx||0),epsNum(attrs.cy||0),epsNum(attrs.rx||0),epsNum(attrs.ry||0)),closed:true,anchorCount:4};
+  if(tag==="line"){var x2=epsNum(attrs.x2||0),y2=epsNum(attrs.y2||0);return {segs:[{type:"M",pts:[[epsNum(attrs.x1||0),epsNum(attrs.y1||0)]]},{type:"L",pts:[[x2,y2]]}],closed:false,anchorCount:2}}
+  if(tag==="polygon"||tag==="polyline"){
+    var pts=(attrs.points||"").trim().split(/[\s,]+/).filter(function(v){return v!==""}).map(parseFloat),segs2=[];
+    for(var i=0;i+1<pts.length;i+=2){segs2.push({type:i===0?"M":"L",pts:[[pts[i],pts[i+1]]]});}
+    if(tag==="polygon"&&segs2.length)segs2.push({type:"Z"});
+    return {segs:segs2,closed:tag==="polygon",anchorCount:Math.floor(pts.length/2)};
+  }
+  if(tag==="path")return epsParsePath(attrs.d||"");
+  return null;
+}
+function epsSegsBBox(segs){
+  var minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9,any=false;
+  segs.forEach(function(s){(s.pts||[]).forEach(function(p){any=true;if(p[0]<minX)minX=p[0];if(p[0]>maxX)maxX=p[0];if(p[1]<minY)minY=p[1];if(p[1]>maxY)maxY=p[1];})});
+  if(!any)return {x:0,y:0,w:0,h:0};
+  return {x:minX,y:minY,w:maxX-minX,h:maxY-minY};
+}
+function epsPsString(s){
+  var out="";
+  for(var i=0;i<s.length;i++){var ch=s.charAt(i),code=s.charCodeAt(i);
+    if(ch==="(")out+="\\(";
+    else if(ch===")")out+="\\)";
+    else if(ch==="\\")out+="\\\\";
+    else if(code>126||code<32)out+="?";
+    else out+=ch;}
+  return "("+out+")";
+}
+function epsByteSize(s){
+  if(typeof TextEncoder!=="undefined"){try{return new TextEncoder().encode(s).length}catch(e){}}
+  return s.length;
+}
+/* ---- Konverter utama: svgToEps10(svgString, {title}) -> {eps, warnings} ---- */
+function svgToEps10(svg,opts){
+  opts=opts||{};
+  if(typeof svg!=="string"||svg.indexOf("<svg")<0)throw new Error("Bukan SVG yang valid");
+  var warnMap={},warnOrder=[];
+  function warn(m){if(!warnMap[m]){warnMap[m]=1;warnOrder.push(m)}else warnMap[m]++}
+  function warnings(){return warnOrder.map(function(m){return warnMap[m]>1?m+" (x"+warnMap[m]+")":m})}
+  var tree=epsParseXml(svg);
+  var svgNode=null;
+  epsWalk(tree,function(n){if(!svgNode&&n.tag==="svg")svgNode=n});
+  if(!svgNode)throw new Error("Elemen <svg> tidak ditemukan");
+  var W=epsNum(svgNode.attrs.width||0),H=epsNum(svgNode.attrs.height||0);
+  var vb=(svgNode.attrs.viewBox||"").trim().split(/[\s,]+/).filter(function(v){return v!==""}).map(parseFloat);
+  if((!W||!H)&&vb.length>=4){W=vb[2];H=vb[3]}
+  if(!W||!H)throw new Error("Ukuran artboard SVG tidak terbaca (tanpa width/height/viewBox)");
+  W=Math.round(W);H=Math.round(H);
+  var vbM=epsMatIdentity();
+  if(vb.length>=4&&vb[2]&&vb[3]){var sx=W/vb[2],sy=H/vb[3];vbM=[sx,0,0,sy,-vb[0]*sx,-vb[1]*sy]}
+  /* Kumpulkan defs (gradien & mask) dari seluruh pohon. */
+  var grads={},masks={};
+  epsWalk(tree,function(n){
+    if(n.tag==="radialGradient"||n.tag==="linearGradient"){
+      var stops=[];
+      n.children.forEach(function(c){if(c.tag==="stop"){var off=c.attrs.offset||"0%";var ov=off.indexOf("%")>=0?parseFloat(off)/100:parseFloat(off);stops.push({offset:isNaN(ov)?0:ov,color:c.attrs["stop-color"]||"#000000",opacity:c.attrs["stop-opacity"]!==undefined?parseFloat(c.attrs["stop-opacity"]):1});}});
+      stops.sort(function(a,b){return a.offset-b.offset});
+      grads[n.attrs.id]={kind:n.tag,attrs:n.attrs,stops:stops};
+    }
+    if(n.tag==="mask")masks[n.attrs.id]=n;
+  });
+  /* Latar artboard: rect penuh pertama (svgDoc menaruhnya sebagai anak pertama). */
+  var bgColor={r:255,g:255,b:255},bgFound=false;
+  svgNode.children.forEach(function(c){
+    if(!bgFound&&c.tag==="rect"){
+      var rw=epsNum(c.attrs.width||0),rh=epsNum(c.attrs.height||0);
+      if(rw>=W-1&&rh>=H-1){var col=epsParseColor(c.attrs.fill);if(col){bgColor=col;bgFound=true}}
+    }
+  });
+  var out=[];
+  var title=String(opts.title||"vector").replace(/[^\x20-\x7E]/g,"");
+  var now=new Date();
+  function pad(n){return (n<10?"0":"")+n}
+  var stamp=now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate())+" "+pad(now.getHours())+":"+pad(now.getMinutes())+":"+pad(now.getSeconds());
+  out.push("%!PS-Adobe-3.0 EPSF-3.0");
+  out.push("%%Creator: Generator Vector Massal - EPS 10 (kompatibel Adobe Illustrator 10)");
+  out.push("%%Title: "+title);
+  out.push("%%CreationDate: "+stamp);
+  out.push("%%BoundingBox: 0 0 "+W+" "+H);
+  out.push("%%HiResBoundingBox: 0 0 "+epsFmt(W)+" "+epsFmt(H));
+  out.push("%%DocumentData: Clean7Bit");
+  out.push("%%EndComments");
+  out.push("%%BeginProlog");
+  out.push("%%EndProlog");
+  out.push("%%Page: 1 1");
+  var depth=0;
+  function emit(s){out.push(s)}
+  function gsave(){emit("gsave");depth++}
+  function grestore(){emit("grestore");depth--}
+  function xpt(m,x,y){var q=epsMatApply(m,x,y),r2=epsMatApply(vbM,q[0],q[1]);return [r2[0],H-r2[1]]}
+  function emitPath(m,segs){
+    var started=false;
+    segs.forEach(function(s){
+      if(s.type==="M"){var p=xpt(m,s.pts[0][0],s.pts[0][1]);emit(epsFmt(p[0])+" "+epsFmt(p[1])+" moveto");started=true}
+      else if(s.type==="L"){var p2=xpt(m,s.pts[0][0],s.pts[0][1]);emit(epsFmt(p2[0])+" "+epsFmt(p2[1])+" lineto")}
+      else if(s.type==="C"){var a=xpt(m,s.pts[0][0],s.pts[0][1]),b=xpt(m,s.pts[1][0],s.pts[1][1]),c=xpt(m,s.pts[2][0],s.pts[2][1]);emit(epsFmt(a[0])+" "+epsFmt(a[1])+" "+epsFmt(b[0])+" "+epsFmt(b[1])+" "+epsFmt(c[0])+" "+epsFmt(c[1])+" curveto")}
+      else if(s.type==="Z"){emit("closepath")}
+    });
+    return started;
+  }
+  function paintColor(color,alpha){
+    if(alpha<1){warn("Transparansi diratakan (flatten EPS 10): opacity "+epsFmt(alpha)+" di-blend ke warna latar artboard");return epsBlend(color,bgColor,alpha)}
+    return color;
+  }
+  function paintShape(tag,attrs,m,alpha){
+    var parsed=epsShapeSegs(tag,attrs);
+    if(!parsed||!parsed.segs.length)return;
+    var fillAttr=attrs.fill,strokeAttr=attrs.stroke;
+    var fillOp=attrs["fill-opacity"]!==undefined?parseFloat(attrs["fill-opacity"]):1;
+    var strokeOp=attrs["stroke-opacity"]!==undefined?parseFloat(attrs["stroke-opacity"]):1;
+    var hasFill=fillAttr!==undefined&&fillAttr!==""&&fillAttr!=="none";
+    var hasStroke=strokeAttr!==undefined&&strokeAttr!==""&&strokeAttr!=="none";
+    var maskId=null;
+    if(attrs.mask){var mm=String(attrs.mask).match(/url\(#([^)]+)\)/);if(mm)maskId=mm[1]}
+    var doPaint=function(){
+      /* Gradien radial: 12 pita konsentris. */
+      if(hasFill&&/^url\(#/.test(String(fillAttr))){
+        var gid=String(fillAttr).match(/url\(#([^)]+)\)/);
+        var g=gid?grads[gid[1]]:null;
+        if(!g){warn("Gradien "+fillAttr+" tidak ditemukan di defs - dipakai warna hitam");emitPath(m,parsed.segs);emit("0 0 0 setrgbcolor");emit(attrs["fill-rule"]==="evenodd"?"eofill":"fill")}
+        else if(g.kind==="linearGradient"){
+          var mid=epsGradientMid(g);
+          warn("Gradien linear diganti warna rata-rata titik tengahnya (flatten EPS 10)");
+          var col=paintColor(mid,alpha*fillOp);
+          emitPath(m,parsed.segs);emit(epsRgb(col)+" setrgbcolor");emit(attrs["fill-rule"]==="evenodd"?"eofill":"fill");
+        }else{
+          warn("Gradien radial didekati dengan 12 pita warna konsentris (flatten EPS 10)");
+          var bb=epsSegsBBox(parsed.segs);
+          var gc={x:bb.x+bb.w/2,y:bb.y+bb.h/2,rx:Math.max(bb.w/2,0.01),ry:Math.max(bb.h/2,0.01)};
+          if(g.attrs.cx!==undefined){var f=parseFloat(g.attrs.cx);gc.x=bb.x+bb.w*(String(g.attrs.cx).indexOf("%")>=0?f/100:f)}
+          if(g.attrs.cy!==undefined){var f2=parseFloat(g.attrs.cy);gc.y=bb.y+bb.h*(String(g.attrs.cy).indexOf("%")>=0?f2/100:f2)}
+          if(g.attrs.r!==undefined){var fr=parseFloat(g.attrs.r);var rr=String(g.attrs.r).indexOf("%")>=0?fr/100:fr;gc.rx=bb.w/2*rr*2;gc.ry=bb.h/2*rr*2}
+          for(var bi=11;bi>=0;bi--){
+            var t=(bi+1)/12;
+            var gc2=epsGradientAt(g,t);
+            var aEff=alpha*fillOp*gc2.opacity;
+            if(aEff<0.02)continue;
+            var bcol=epsBlend(gc2.color,bgColor,aEff);
+            var esc2=epsEllipseSegs(gc.x,gc.y,gc.rx*t,gc.ry*t);
+            emitPath(m,esc2);emit(epsRgb(bcol)+" setrgbcolor");emit("fill");
+          }
+          if(g.stops.length===0)warn("Gradien radial tanpa stop - dipakai warna hitam");
+        }
+      }else if(hasFill){
+        var fc=epsParseColor(fillAttr);
+        if(!fc){warn("Warna fill '"+fillAttr+"' tidak dikenali - dipakai hitam");fc={r:0,g:0,b:0}}
+        var col2=paintColor(fc,alpha*fillOp);
+        emitPath(m,parsed.segs);emit(epsRgb(col2)+" setrgbcolor");emit(attrs["fill-rule"]==="evenodd"?"eofill":"fill");
+      }
+      if(hasStroke){
+        var sc=epsParseColor(strokeAttr);
+        if(!sc){warn("Warna stroke '"+strokeAttr+"' tidak dikenali - dipakai hitam");sc={r:0,g:0,b:0}}
+        var col3=paintColor(sc,alpha*strokeOp);
+        var sw=epsNum(attrs["stroke-width"]||1)*epsMatScale(epsMatMul(vbM,m));
+        var cap=attrs["stroke-linecap"]==="round"?1:attrs["stroke-linecap"]==="square"?2:0;
+        var join=attrs["stroke-linejoin"]==="round"?1:attrs["stroke-linejoin"]==="bevel"?2:0;
+        if(!hasFill)emitPath(m,parsed.segs);
+        else{emitPath(m,parsed.segs)}
+        emit(epsRgb(col3)+" setrgbcolor");
+        emit(epsFmt(Math.max(sw,0.1))+" setlinewidth "+cap+" setlinecap "+join+" setlinejoin");
+        if(attrs["stroke-dasharray"]&&attrs["stroke-dasharray"]!=="none"){
+          var dash=String(attrs["stroke-dasharray"]).split(/[\s,]+/).filter(function(v){return v!==""}).map(function(v){return epsFmt(parseFloat(v)*epsMatScale(epsMatMul(vbM,m)))}).join(" ");
+          emit("["+dash+"] 0 setdash");
+          emit("stroke");
+          emit("[ ] 0 setdash");
+        }else emit("stroke");
+      }
+    };
+    if(maskId&&masks[maskId]){
+      warn("Mask dikonversi ke clip path even-odd (flatten EPS 10); gradasi abu-abu mask tidak dipertahankan");
+      gsave();
+      var mnode=masks[maskId],clipStarted=false;
+      mnode.children.forEach(function(ch){
+        var cs=epsShapeSegs(ch.tag,ch.attrs);
+        if(cs&&cs.segs.length){var cm=epsMatMul(m,epsParseTransform(ch.attrs.transform||""));emitPath(cm,cs.segs);clipStarted=true}
+      });
+      if(clipStarted)emit("eoclip");else warn("Mask "+maskId+" kosong - clip dilewati");
+      emit("newpath");
+      doPaint();
+      grestore();
+    }else if(maskId){
+      warn("Mask "+maskId+" tidak ditemukan di defs - elemen digambar tanpa mask");
+      doPaint();
+    }else doPaint();
+  }
+  function walk(node,ctm,alpha){
+    var tag=node.tag,attrs=node.attrs||{};
+    if(tag==="defs"||tag==="linearGradient"||tag==="radialGradient"||tag==="mask"||tag==="clipPath"||tag==="stop")return;
+    if(tag==="#root"||tag==="svg"){for(var i=0;i<node.children.length;i++)walk(node.children[i],ctm,alpha);return}
+    if(tag==="g"){
+      var na=alpha*(attrs.opacity!==undefined?parseFloat(attrs.opacity):1);
+      if(attrs.filter)warn("Filter SVG diabaikan di EPS 10");
+      if(attrs["clip-path"])warn("Atribut clip-path diabaikan di EPS 10 (bukan mask)");
+      var nm=epsMatMul(ctm,epsParseTransform(attrs.transform||""));
+      for(var j=0;j<node.children.length;j++)walk(node.children[j],nm,na);
+      return;
+    }
+    var elAlpha=alpha*(attrs.opacity!==undefined?parseFloat(attrs.opacity):1);
+    if(attrs.filter)warn("Filter SVG diabaikan di EPS 10");
+    if(attrs["clip-path"])warn("Atribut clip-path diabaikan di EPS 10 (bukan mask)");
+    var em=epsMatMul(ctm,epsParseTransform(attrs.transform||""));
+    if(tag==="path"||tag==="rect"||tag==="circle"||tag==="ellipse"||tag==="line"||tag==="polygon"||tag==="polyline"){
+      paintShape(tag,attrs,em,elAlpha);return;
+    }
+    if(tag==="text"){
+      var fam=String(attrs["font-family"]||"sans-serif").toLowerCase();
+      var font=fam.indexOf("serif")>=0?"/Times-Roman":fam.indexOf("mono")>=0||fam.indexOf("courier")>=0?"/Courier":"/Helvetica";
+      var fsize=epsNum(attrs["font-size"]||16)*epsMatScale(epsMatMul(vbM,em));
+      var fillC=epsParseColor(attrs.fill||"#000000")||{r:0,g:0,b:0};
+      var tAlpha=elAlpha*(attrs["fill-opacity"]!==undefined?parseFloat(attrs["fill-opacity"]):1);
+      var col=paintColor(fillC,tAlpha);
+      var tx=epsNum(attrs.x||0),ty=epsNum(attrs.y||0);
+      var p=xpt(em,tx,ty);
+      var tstr=node.text||"";
+      warn("Teks dirender dengan font PostScript "+font.slice(1)+" (bukan "+(attrs["font-family"]||"Arial")+") - periksa hasil di Illustrator");
+      gsave();
+      emit(epsRgb(col)+" setrgbcolor");
+      emit(font+" findfont "+epsFmt(Math.max(fsize,1))+" scalefont setfont");
+      emit(epsFmt(p[0])+" "+epsFmt(p[1])+" moveto");
+      var anchor=attrs["text-anchor"]||"start";
+      if(anchor==="middle")emit(epsPsString(tstr)+" dup stringwidth pop 2 div neg 0 rmoveto "+epsPsString(tstr)+" show");
+      else if(anchor==="end")emit(epsPsString(tstr)+" dup stringwidth pop neg 0 rmoveto "+epsPsString(tstr)+" show");
+      else emit(epsPsString(tstr)+" show");
+      grestore();
+      return;
+    }
+    if(tag==="image"){warn("Elemen raster <image> tidak didukung EPS 10 - dilewati (berkas ini TIDAK layak Adobe Stock)");return}
+    if(tag==="use"){warn("Elemen <use> tidak didukung EPS 10 - dilewati");return}
+    warn("Elemen <"+tag+"> tidak didukung EPS 10 - dilewati");
+  }
+  gsave();
+  walk(svgNode,epsMatIdentity(),1);
+  while(depth>0)grestore();
+  out.push("%%EOF");
+  var eps=out.join("\n");
+  if(/undefined|NaN/.test(eps))throw new Error("Hasil EPS mengandung undefined/NaN");
+  return {eps:eps,warnings:warnings()};
+}
+function epsGradientAt(g,t){
+  var stops=g.stops;
+  if(!stops.length)return {color:{r:0,g:0,b:0},opacity:1};
+  if(stops.length===1)return {color:epsParseColor(stops[0].color)||{r:0,g:0,b:0},opacity:stops[0].opacity};
+  var a=stops[0],b=stops[stops.length-1];
+  for(var i=0;i<stops.length-1;i++){if(t>=stops[i].offset&&t<=stops[i+1].offset){a=stops[i];b=stops[i+1];break}}
+  var span=(b.offset-a.offset)||1,f=(t-a.offset)/span;f=Math.max(0,Math.min(1,f));
+  var ca=epsParseColor(a.color)||{r:0,g:0,b:0},cb=epsParseColor(b.color)||{r:0,g:0,b:0};
+  return {color:{r:Math.round(ca.r+(cb.r-ca.r)*f),g:Math.round(ca.g+(cb.g-ca.g)*f),b:Math.round(ca.b+(cb.b-ca.b)*f)},opacity:a.opacity+(b.opacity-a.opacity)*f};
+}
+function epsGradientMid(g){return epsGradientAt(g,0.5)}
+/* ---- Cek kelayakan Adobe Stock ---- */
+function checkStockReadiness(svg,opts){
+  opts=opts||{};
+  var issues=[];
+  function fail(t){issues.push({level:"gagal",text:t})}
+  function warn(t){issues.push({level:"peringatan",text:t})}
+  var rasterFound=/<image[\s>]/.test(svg||"");
+  if(rasterFound)fail("Mengandung elemen raster <image> - Adobe Stock menolak vector dengan gambar bitmap tersemat.");
+  var W=0,H=0,mp=0,totalAnchors=0,maxPerPath=0,openPaths=0,pathCount=0;
+  try{
+    var tree=epsParseXml(svg||"");
+    var svgNode=null;
+    epsWalk(tree,function(n){if(!svgNode&&n.tag==="svg")svgNode=n});
+    if(svgNode){
+      W=epsNum(svgNode.attrs.width||0);H=epsNum(svgNode.attrs.height||0);
+      var vb=(svgNode.attrs.viewBox||"").trim().split(/[\s,]+/).filter(function(v){return v!==""}).map(parseFloat);
+      if((!W||!H)&&vb.length>=4){W=vb[2];H=vb[3]}
+    }
+    epsWalk(tree,function(n){
+      if(n.tag==="path"){
+        pathCount++;
+        var p=epsParsePath(n.attrs.d||"");
+        totalAnchors+=p.anchorCount;
+        if(p.anchorCount>maxPerPath)maxPerPath=p.anchorCount;
+        if(!p.closed)openPaths++;
+      }else if(n.tag==="polygon"||n.tag==="polyline"){
+        var pts=(n.attrs.points||"").trim().split(/[\s,]+/).filter(function(v){return v!==""});
+        totalAnchors+=Math.floor(pts.length/2);
+      }else if(n.tag==="rect"||n.tag==="circle"||n.tag==="ellipse"){totalAnchors+=4}
+    });
+  }catch(e){fail("SVG tidak bisa diurai untuk cek kelayakan: "+(e&&e.message||e))}
+  if(W&&H)mp=W*H/1000000;
+  else warn("Ukuran artboard tidak terbaca.");
+  if(openPaths>0)warn(openPaths+" path berisi tidak tertutup (tanpa Z) - Adobe Stock menyarankan semua path berisi tertutup.");
+  if(maxPerPath>250)warn("Satu path berisi "+maxPerPath+" anchor (batas saran 250 per path) - sederhanakan path tersebut.");
+  if(totalAnchors>4000)warn("Total "+totalAnchors+" anchor (batas saran 4.000 per berkas) - sederhanakan desain.");
+  if(mp>0&&mp<15)warn("Artboard "+epsFmt(mp)+" MP, di bawah saran Adobe 15 MP (mis. 5000 x 3000 px) - perbesar ukuran export bila memungkinkan.");
+  var epsBytes=opts.epsBytes;
+  if(epsBytes!==undefined&&epsBytes!==null&&epsBytes>45*1024*1024)fail("Ukuran berkas EPS "+(epsBytes/1048576).toFixed(1)+" MB melebihi batas Adobe Stock 45 MB.");
+  (opts.flattenWarnings||[]).forEach(function(w){warn("Flatten EPS 10: "+w)});
+  var verdict="Siap upload";
+  if(issues.some(function(x){return x.level==="gagal"}))verdict="Belum siap";
+  else if(issues.length)verdict="Perlu perhatian";
+  return {verdict:verdict,issues:issues,mp:mp,totalAnchors:totalAnchors,maxAnchorsPerPath:maxPerPath,openPaths:openPaths,pathCount:pathCount,rasterFound:rasterFound,epsBytes:(epsBytes===undefined?null:epsBytes),width:W,height:H};
+}
+function epsStockBadgeClass(v){return v==="Siap upload"?"stock-ok":v==="Perlu perhatian"?"stock-warn":"stock-fail"}
+function epsStockBadgeLabel(v){return v==="Siap upload"?"✓ Siap upload":v==="Perlu perhatian"?"⚠ Perlu perhatian":"✕ Belum siap"}
+/* Info kelayakan + ukuran byte EPS per item galeri (di-cache di item). */
+function getStockInfo(it){
+  if(it._stockInfo)return it._stockInfo;
+  var info;
+  try{
+    var r=svgToEps10(it.svg,{title:it.base});
+    var eb=epsByteSize(r.eps);
+    info={epsBytes:eb,warnings:r.warnings,readiness:checkStockReadiness(it.svg,{epsBytes:eb,flattenWarnings:r.warnings})};
+  }catch(e){
+    info={epsBytes:null,warnings:[],readiness:{verdict:"Belum siap",issues:[{level:"gagal",text:"Konversi EPS gagal: "+(e&&e.message||e)}],mp:0,totalAnchors:0,maxAnchorsPerPath:0,openPaths:0,pathCount:0,rasterFound:false,epsBytes:null,width:it.w,height:it.h}};
+  }
+  it._stockInfo=info;
+  return info;
+}
+function buildStockReport(items,rows){
+  var lines=[];
+  lines.push("CEK KELAYAKAN ADOBE STOCK - Generator Vector Massal (EPS 10)");
+  lines.push("================================================================");
+  lines.push("Aturan: raster tersemat = GAGAL; path berisi terbuka / anchor >250 per path");
+  lines.push("atau >4.000 total / artboard <15 MP / EPS >45 MB = peringatan atau gagal.");
+  lines.push("EPS 10 meratakan (flatten) transparansi & gradasi: warna transparan");
+  lines.push("di-blend ke latar, gradien radial jadi 12 pita warna, gradien linear");
+  lines.push("jadi warna rata-rata titik tengah. Catatan flattening ikut dihitung.");
+  lines.push("Catatan: berkas .eps di sini HANYA dicek struktural (header, BoundingBox,");
+  lines.push("keseimbangan gsave/grestore) - belum pernah di-render di Illustrator/");
+  lines.push("Inkscape/Ghostscript. Buka satu .eps di Illustrator/Inkscape sebelum upload.");
+  lines.push("");
+  var counts={"Siap upload":0,"Perlu perhatian":0,"Belum siap":0};
+  items.forEach(function(it,i){
+    var row=rows&&rows[i]?rows[i]:null;
+    var info=row&&row.info?row.info:getStockInfo(it);
+    counts[info.readiness.verdict]=(counts[info.readiness.verdict]||0)+1;
+    lines.push((i+1)+". "+it.base+".eps - "+info.readiness.verdict+" ("+(info.epsBytes!==null?(info.epsBytes/1024).toFixed(1)+" KB":"ukuran EPS tak dihitung")+"; artboard "+(info.readiness.width||it.w)+"x"+(info.readiness.height||it.h)+" px = "+epsFmt((info.readiness.width||it.w)*(info.readiness.height||it.h)/1000000)+" MP; "+info.readiness.totalAnchors+" anchor)");
+    info.readiness.issues.forEach(function(is){lines.push("   - ["+(is.level==="gagal"?"GAGAL":"peringatan")+"] "+is.text)});
+    if(row&&row.epsError)lines.push("   - [GAGAL] Konversi EPS gagal: "+row.epsError);
+    if(!info.readiness.issues.length&&!(row&&row.epsError))lines.push("   - Tidak ada catatan.");
+  });
+  lines.push("");
+  lines.push("Ringkasan: "+counts["Siap upload"]+" Siap upload, "+counts["Perlu perhatian"]+" Perlu perhatian, "+counts["Belum siap"]+" Belum siap, dari "+items.length+" berkas.");
+  lines.push("Dibuat: "+new Date().toLocaleString("id-ID"));
+  return lines.join("\n");
+}
+function showStockSummary(){
+  if(!state.items.length){setStatus("Belum ada file - Generate dulu.");return}
+  var counts={"Siap upload":0,"Perlu perhatian":0,"Belum siap":0},rows=[];
+  state.items.forEach(function(it){
+    var info=getStockInfo(it);
+    counts[info.readiness.verdict]++;
+    if(info.readiness.verdict!=="Siap upload")rows.push(it.base+".eps - "+info.readiness.verdict+": "+(info.readiness.issues[0]?info.readiness.issues[0].text:""));
+  });
+  var w=$("stockSummary");
+  var html="<b>✓ Cek kelayakan Adobe Stock: "+counts["Siap upload"]+" Siap upload · "+counts["Perlu perhatian"]+" Perlu perhatian · "+counts["Belum siap"]+" Belum siap</b> dari "+state.items.length+" berkas.";
+  if(rows.length)html+="<br>"+rows.slice(0,12).map(function(r){return "• "+r}).join("<br>")+(rows.length>12?"<br>…dan "+(rows.length-12)+" lagi - lihat rincian per kartu atau cek-kelayakan-adobe-stock.txt di ZIP.":"");
+  else html+="<br>Semua berkas siap upload menurut aturan Adobe Stock di atas.";
+  if(w){w.innerHTML=html;w.classList.remove("hidden")}
+  setStatus("Cek kelayakan stock: "+counts["Siap upload"]+" Siap upload, "+counts["Perlu perhatian"]+" Perlu perhatian, "+counts["Belum siap"]+" Belum siap dari "+state.items.length+" berkas. Rincian ada di tiap kartu dan di cek-kelayakan-adobe-stock.txt di ZIP.");
+}
+
 /* ---------- State & UI ---------- */
-var state={items:[],selected:new Set(TYPE_KEYS),complexity:"med",formats:new Set(["svg","png"]),seedBase:Date.now(),mode:"cepat",style:"bebas",lastStyleName:"",modeUsed:"cepat",transparent:false,lastTransparent:false,presets:[],history:[],favOnly:false,seoPlatform:"adobe",customPal:false,itemSeq:0,dupMap:{},iconStyle:"both",iconWeight:"semua",iconCorner:"keduanya",iconColor:"satu",iconBg:"transparent",iconSelected:new Set(["home","search","settings"])};
+var state={items:[],selected:new Set(TYPE_KEYS),complexity:"med",formats:new Set(["svg","png","eps"]),seedBase:Date.now(),mode:"cepat",style:"bebas",lastStyleName:"",modeUsed:"cepat",transparent:false,lastTransparent:false,presets:[],history:[],favOnly:false,seoPlatform:"adobe",customPal:false,itemSeq:0,dupMap:{},iconStyle:"both",iconWeight:"semua",iconCorner:"keduanya",iconColor:"satu",iconBg:"transparent",iconSelected:new Set(["home","search","settings"])};
 var deferredPrompt=null;
 
 var chipsEl=$("typeChips");
@@ -3507,11 +4078,12 @@ $("bgSeg").querySelectorAll("button").forEach(function(b){b.addEventListener("cl
 $("complexSeg").querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){
   $("complexSeg").querySelectorAll("button").forEach(function(x){x.removeAttribute("aria-pressed")});
   b.setAttribute("aria-pressed","true");state.complexity=b.dataset.v;})});
+function fmtLabel(v){return v==="svg"?"SVG":v==="png"?"PNG":"EPS 10"}
 $("fmtSeg").querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){
   var v=b.dataset.v;
-  if(state.formats.has(v)){if(state.formats.size>1){state.formats.delete(v);b.removeAttribute("aria-pressed");b.textContent=(v==="svg"?"SVG":"PNG")}}
-  else{state.formats.add(v);b.setAttribute("aria-pressed","true");b.textContent=(v==="svg"?"SVG ✓":"PNG ✓")}
-  if(!state.formats.has(v))b.textContent=(v==="svg"?"SVG":"PNG");
+  if(state.formats.has(v)){if(state.formats.size>1){state.formats.delete(v);b.removeAttribute("aria-pressed");b.textContent=fmtLabel(v)}}
+  else{state.formats.add(v);b.setAttribute("aria-pressed","true");b.textContent=fmtLabel(v)+" ✓"}
+  if(!state.formats.has(v))b.textContent=fmtLabel(v);
 })});
 
 function setStatus(t){$("status").textContent=t}
@@ -3615,15 +4187,29 @@ function drawCards(){
     var card=document.createElement("article");card.className="card"+(it.fav?" fav":"");
     var dots=it.colors.slice(0,5).map(function(c){return '<i style="background:'+c+'"></i>'}).join("");
     var dupTag=state.dupMap[it.id]?'<span class="tag dup">⚠ Mirip: '+esc(state.dupMap[it.id])+'</span>':'';
+    var stInfo=null;try{stInfo=getStockInfo(it)}catch(e){stInfo=null}
+    var stockTag=stInfo?'<span class="tag '+epsStockBadgeClass(stInfo.readiness.verdict)+'">'+epsStockBadgeLabel(stInfo.readiness.verdict)+'</span>':'';
+    var stockDetail=stInfo?'<div class="stockdetail hidden" id="sd-'+it.id+'"><b>Kelayakan Adobe Stock — '+esc(it.base)+'.eps</b> ('+(stInfo.epsBytes!==null?(stInfo.epsBytes/1024).toFixed(1)+" KB":"?")+', '+stInfo.readiness.totalAnchors+' anchor, '+epsFmt(stInfo.readiness.mp)+' MP)<ul>'+(stInfo.readiness.issues.length?stInfo.readiness.issues.map(function(is){return '<li>['+(is.level==="gagal"?"GAGAL":"peringatan")+'] '+esc(is.text)+'</li>'}).join(""):'<li>Tidak ada catatan - siap upload.</li>')+'</ul></div>':'';
     card.innerHTML='<div class="thumb'+(it.transparent?' checker':'')+'">'+it.svg+'</div><div class="cardbody">'
       +'<div class="fname">'+it.base+'.svg</div>'
       +(it.prompt?'<div class="promptline">“'+esc(it.prompt)+'”</div>':'')+(it.variant?'<div class="promptline">Varian: '+esc(it.variant)+'</div>':'')+(it.spec?'<div class="promptline">Rumusan: '+it.spec.score+'/7 unsur'+(it.spec.action?' · '+esc(it.spec.action):'')+(it.spec.setting?' · '+esc(it.spec.setting):'')+(it.spec.time?' · '+esc(it.spec.time):'')+(it.spec.colorName?' · '+esc(it.spec.colorName):'')+'</div>':'')
-      +'<div class="tags"><span class="tag">'+esc(it.type)+'</span>'+(it.transparent?'<span class="tag">⬜ Latar Transparan</span>':'<span class="tag">Latar Berwarna</span>')+(it.styleName?'<span class="tag">'+esc(it.styleName)+'</span>':'')+dupTag+'<span class="tag"><span class="paldots">'+dots+'</span>&nbsp;'+esc(it.palette.name)+'</span></div>'
-      +'<div class="cardbtns"><button type="button" data-a="svg" data-tip="Unduh file vector SVG kartu ini — bisa diedit di Illustrator, Figma, atau Canva.">⬇ SVG</button><button type="button" data-a="png" data-tip="Unduh gambar PNG kartu ini.">⬇ PNG</button></div>'
+      +'<div class="tags"><span class="tag">'+esc(it.type)+'</span>'+stockTag+(it.transparent?'<span class="tag">⬜ Latar Transparan</span>':'<span class="tag">Latar Berwarna</span>')+(it.styleName?'<span class="tag">'+esc(it.styleName)+'</span>':'')+dupTag+'<span class="tag"><span class="paldots">'+dots+'</span>&nbsp;'+esc(it.palette.name)+'</span></div>'
+      +'<div class="cardbtns"><button type="button" data-a="svg" data-tip="Unduh file vector SVG kartu ini — bisa diedit di Illustrator, Figma, atau Canva.">⬇ SVG</button><button type="button" data-a="png" data-tip="Unduh gambar PNG kartu ini.">⬇ PNG</button><button type="button" data-a="eps" data-tip="Unduh file EPS 10 kartu ini — format Adobe Stock / Shutterstock, kompatibel Adobe Illustrator 10, tanpa konversi manual.">⬇ EPS 10</button></div>'+stockDetail
       +'<div class="cardbtns2"><button type="button" data-a="fav" data-tip="Tandai sebagai favorit — bisa diunduh terpisah sebagai ZIP hanya favorit." class="'+(it.fav?"on":"")+'">'+(it.fav?"★ Favorit":"☆ Favorit")+'</button><button type="button" data-a="lock" data-tip="Kunci variasi ini supaya tidak berubah saat Variasikan Ulang." class="'+(it.locked?"on":"")+'">'+(it.locked?"🔒 Terkunci":"🔓 Kunci seed")+'</button><button type="button" data-a="regen" data-tip="Buat ulang kartu ini dengan variasi baru.">↻ Regen</button></div>'
-      +'<div class="cardbtns2"><button type="button" data-a="seo" data-tip="Salin judul + keyword kartu ini sesuai platform SEO yang dipilih.">📋 Salin SEO</button><button type="button" data-a="del" data-tip="Hapus kartu ini dari galeri.">✕ Hapus</button></div></div>';
+      +'<div class="cardbtns2"><button type="button" data-a="seo" data-tip="Salin judul + keyword kartu ini sesuai platform SEO yang dipilih.">📋 Salin SEO</button><button type="button" data-a="stock" data-tip="Lihat rincian cek kelayakan Adobe Stock kartu ini (raster, path, anchor, ukuran, catatan flatten EPS 10).">✓ Kelayakan</button><button type="button" data-a="del" data-tip="Hapus kartu ini dari galeri.">✕ Hapus</button></div></div>';
     card.querySelector('[data-a="svg"]').addEventListener("click",function(){downloadBlob(new Blob([it.svg],{type:"image/svg+xml"}),it.base+".svg")});
     card.querySelector('[data-a="png"]').addEventListener("click",function(){pngBlob(it).then(function(b){downloadBlob(b,it.base+".png")})});
+    card.querySelector('[data-a="eps"]').addEventListener("click",function(){
+      try{
+        var r=svgToEps10(it.svg,{title:it.base});
+        downloadBlob(new Blob([r.eps],{type:"application/postscript"}),it.base+".eps");
+        delete it._stockInfo;
+        var info=getStockInfo(it);
+        setStatus("EPS 10 terunduh: "+it.base+".eps ("+(epsByteSize(r.eps)/1024).toFixed(1)+" KB, "+info.readiness.verdict+")"+(r.warnings.length?" - Catatan konversi: "+r.warnings.join("; "):""));
+      }catch(e){setStatus("Gagal membuat EPS 10 untuk "+it.base+": "+(e&&e.message||e))}
+    });
+    var stockBtn=card.querySelector('[data-a="stock"]');
+    if(stockBtn)stockBtn.addEventListener("click",function(){var d=document.getElementById("sd-"+it.id);if(d)d.classList.toggle("hidden")});
     card.querySelector('[data-a="fav"]').addEventListener("click",function(){it.fav=!it.fav;drawCards();updateSeoPreview();});
     card.querySelector('[data-a="lock"]').addEventListener("click",function(){it.locked=!it.locked;drawCards();setStatus(it.locked?("Seed "+it.base+" dikunci — regenerate massal tidak mengubah desain ini lewat kartu ini."):("Kunci seed "+it.base+" dibuka."));});
     card.querySelector('[data-a="del"]').addEventListener("click",function(){state.items=state.items.filter(function(x){return x.id!==it.id});delete state.dupMap[it.id];renderGallery();updateSeoPreview();if(!state.items.length)$("zipBtn").disabled=true;setStatus("File "+it.base+" dihapus dari galeri. Sisa "+state.items.length+" file.");});
@@ -3664,13 +4250,16 @@ $("zipBtn").addEventListener("click",function(){ buildZip(state.items); });
 function buildZip(subset){
   var zipSource=subset||state.items;
   if(!zipSource.length){setStatus("Belum ada file untuk di-ZIP.");return}
+  if(state.formats.size===0){setStatus("Pilih minimal satu format di Isi ZIP dulu (SVG / PNG / EPS 10).");return}
   var btn=$("zipBtn");
   if(typeof JSZip==="undefined"){setStatus("Library ZIP belum termuat — periksa koneksi internet lalu coba lagi.");return}
   btn.disabled=true;setProgress(0,true);
   setStatus("Menyiapkan ZIP…");
   var zip=new JSZip();
-  var svgFolder=zip.folder("svg");
+  var svgFolder=state.formats.has("svg")?zip.folder("svg"):null;
   var pngFolder=state.formats.has("png")?zip.folder("png"):null;
+  var epsFolder=state.formats.has("eps")?zip.folder("eps"):null;
+  var stockRows=[];
   var csv="filename,title,prompt,style,background,batch,keywords,palette,width,height\n";
   function csvEsc(s){return '"'+String(s||"").replace(/"/g,'""')+'"'}
   var batchLabel=hasBatch()?batchSlug():"";
@@ -3678,7 +4267,16 @@ function buildZip(subset){
   function step(i){
     if(i>=total){finish();return}
     var it=zipSource[i];
-    if(state.formats.has("svg"))svgFolder.file(it.base+".svg",it.svg);
+    if(svgFolder)svgFolder.file(it.base+".svg",it.svg);
+    var row={info:null,epsError:null};
+    try{
+      var er=svgToEps10(it.svg,{title:it.base});
+      var eb=epsByteSize(er.eps);
+      if(epsFolder)epsFolder.file(it.base+".eps",er.eps);
+      row.info={epsBytes:eb,warnings:er.warnings,readiness:checkStockReadiness(it.svg,{epsBytes:eb,flattenWarnings:er.warnings})};
+      it._stockInfo=row.info;
+    }catch(e2){row.epsError=String(e2&&e2.message||e2);row.info={epsBytes:null,warnings:[],readiness:{verdict:"Belum siap",issues:[{level:"gagal",text:"Konversi EPS gagal: "+row.epsError}],mp:0,totalAnchors:0,maxAnchorsPerPath:0,openPaths:0,pathCount:0,rasterFound:false,epsBytes:null,width:it.w,height:it.h}};it._stockInfo=row.info}
+    stockRows.push(row);
     csv+=csvEsc(it.base+".svg")+","+csvEsc(it.title)+","+csvEsc(it.prompt||"")+","+csvEsc(it.styleName||"")+","+csvEsc(it.transparent?"transparent":"colored")+","+csvEsc(batchLabel)+","+csvEsc(it.kw)+","+csvEsc(it.palette.name)+","+it.w+","+it.h+"\n";
     var next=function(){
       done++;setProgress(Math.round(done/total*85),true);
@@ -3710,13 +4308,14 @@ function buildZip(subset){
     zip.file("seo-canva.txt", seoCanvaTxt(zipSource));
     zip.file("seo-vecteezy.csv", seoCsv(zipSource,"vecteezy"));
     zip.file("seo-envato.txt", seoEnvatoTxt(zipSource));
+    zip.file("cek-kelayakan-adobe-stock.txt", buildStockReport(zipSource,stockRows));
     zip.file("README.txt",
 "GENERATOR VECTOR MASSAL — PAKET STOCK\n=====================================\n\n"+
 "Jumlah file : "+total+"\nNama batch  : "+(batchLabel||"(tanpa nama batch)")+"\nMode        : "+(state.modeUsed==="prompt"?"Dari Prompt":state.modeUsed==="ikon"?"Ikon":"Mode Cepat")+"\nGaya        : "+(state.lastStyleName||"-")+"\nLatar       : "+(state.lastTransparent?"Transparan — SVG tanpa rect latar, PNG dengan alpha. Cocok untuk ikon, stiker & elemen tempel.":"Berwarna — latar penuh sesuai palet/gaya")+"\nUkuran      : "+zipSource[0].w+" x "+zipSource[0].h+" px (SVG dapat diskalakan tanpa batas)\nTanggal     : "+new Date().toLocaleString("id-ID")+"\n\n"+
-"ISI PAKET\n- folder svg/  : file vector SVG siap upload / edit\n- folder png/  : preview PNG resolusi tinggi\n- keywords.csv : judul + keyword per file\n- seo-adobe-stock.csv / seo-shutterstock.csv / seo-freepik.txt / seo-canva.txt / seo-vecteezy.csv / seo-envato.txt : judul + keyword terformat per platform\n\n"+
-"CARA KE EPS (untuk Adobe Stock & Shutterstock)\nBuka file SVG di Adobe Illustrator atau Inkscape, lalu Save As / Export sebagai EPS 10.\n\n"+
+"ISI PAKET\n- folder svg/  : file vector SVG siap upload / edit\n- folder png/  : preview PNG resolusi tinggi\n"+(state.formats.has("eps")?"- folder eps/  : file EPS 10 siap upload ke Adobe Stock / Shutterstock (tanpa konversi manual)\n":"")+"- keywords.csv : judul + keyword per file\n- seo-adobe-stock.csv / seo-shutterstock.csv / seo-freepik.txt / seo-canva.txt / seo-vecteezy.csv / seo-envato.txt : judul + keyword terformat per platform\n\n"+
+"EPS 10 OTOMATIS (Adobe Stock & Shutterstock)\nPaket ini sudah berisi file EPS versi 10 di folder eps/ (bila EPS 10 dicentang di Isi ZIP) - kompatibel Adobe Illustrator 10, tanpa konversi manual dari SVG. Transparansi dan gradasi diratakan (flatten) mengikuti aturan EPS 10: warna transparan di-blend ke latar, gradien radial jadi 12 pita warna, gradien linear jadi warna rata-rata titik tengah, mask jadi clip path. Verdict tiap berkas ada di cek-kelayakan-adobe-stock.txt dan lencana di tiap kartu galeri. Catatan: .eps di sini hanya dicek struktural - buka satu .eps di Illustrator/Inkscape sebelum upload.\n\n"+
 "Semua desain dalam paket ini digenerate secara prosedural dan unik per file.\n");    if(state.modeUsed==="ikon"){
-      zip.file("README-ikon.txt","PANDUAN IKON — Generator Vector Massal\n\nIsi paket ini\n  svg/  : tiap varian ikon sebagai file SVG (vektor, tajam di ukuran berapa pun).\n  png/   : tiap varian ikon sebagai PNG di 8 ukuran, dikelompokkan per ukuran:\n           png/16, png/24, png/32, png/48, png/64, png/128, png/256, png/512.\n  Nama file memakai pola: ikon-<nama>-<outline|solid>-<tipis|sedang|tebal>-<bulat|tajam>-<nnn>.\n\nUkuran PNG yang disarankan\n  16–48 px  : favicon, ikon menu, tombol kecil, tab browser.\n  64–128 px : ikon aplikasi, tombol besar, kartu fitur.\n  256–512 px: splash screen, toko aplikasi (App Store / Google Play), presentasi.\n  SVG        : semua ukuran — dipakai di Figma, Canva, Illustrator, dan web.\n\nLatar\n  Bawaan: transparan (SVG tanpa rect latar, PNG ber-alpha) — siap ditempel di\n  atas warna apa pun. Bila paket ini dibuat dengan latar putih/gelap/palet,\n  latar itu sudah menempel di dalam file SVG dan PNG.\n\nTips pakai\n  - Di web: pakai SVG langsung (inline atau <img>) agar tetap tajam saat di-zoom.\n  - Di Android/iOS: PNG 512 px sebagai sumber ikon launcher, lalu turunkan\n    ukurannya sesuai kebutuhan (192 px, 144 px, 96 px, 72 px, 48 px).\n  - Di Canva/Figma: unggah SVG, lalu ubah warnanya di sana bila perlu.\n\nSemua ikon dalam paket ini digenerate secara prosedural dari grid 24×24\n(varian outline/solid, ketebalan garis, sudut membulat/tajam, dan warna).\n");
+      zip.file("README-ikon.txt","PANDUAN IKON — Generator Vector Massal\n\nIsi paket ini\n  svg/  : tiap varian ikon sebagai file SVG (vektor, tajam di ukuran berapa pun).\n  eps/  : tiap varian ikon sebagai file EPS 10 (Adobe Stock / Shutterstock, tanpa konversi manual).\n  png/   : tiap varian ikon sebagai PNG di 8 ukuran, dikelompokkan per ukuran:\n           png/16, png/24, png/32, png/48, png/64, png/128, png/256, png/512.\n  Nama file memakai pola: ikon-<nama>-<outline|solid>-<tipis|sedang|tebal>-<bulat|tajam>-<nnn>.\n\nUkuran PNG yang disarankan\n  16–48 px  : favicon, ikon menu, tombol kecil, tab browser.\n  64–128 px : ikon aplikasi, tombol besar, kartu fitur.\n  256–512 px: splash screen, toko aplikasi (App Store / Google Play), presentasi.\n  SVG        : semua ukuran — dipakai di Figma, Canva, Illustrator, dan web.\n\nLatar\n  Bawaan: transparan (SVG tanpa rect latar, PNG ber-alpha) — siap ditempel di\n  atas warna apa pun. Bila paket ini dibuat dengan latar putih/gelap/palet,\n  latar itu sudah menempel di dalam file SVG dan PNG.\n\nTips pakai\n  - Di web: pakai SVG langsung (inline atau <img>) agar tetap tajam saat di-zoom.\n  - Di Android/iOS: PNG 512 px sebagai sumber ikon launcher, lalu turunkan\n    ukurannya sesuai kebutuhan (192 px, 144 px, 96 px, 72 px, 48 px).\n  - Di Canva/Figma: unggah SVG, lalu ubah warnanya di sana bila perlu.\n\nSemua ikon dalam paket ini digenerate secara prosedural dari grid 24×24\n(varian outline/solid, ketebalan garis, sudut membulat/tajam, dan warna).\n");
     }
 
     setStatus("Mengompres ZIP…");
@@ -3725,7 +4324,7 @@ function buildZip(subset){
     .then(function(blob){
       downloadBlob(blob,zipName);
       setProgress(100,true);setTimeout(function(){setProgress(0,false)},1200);
-      setStatus("ZIP terunduh: "+zipName+" ("+Array.from(state.formats).join(" + ").toUpperCase()+" + keywords.csv"+(state.lastTransparent?", latar transparan":"")+"). Selamat upload ke stock!");
+      setStatus("ZIP terunduh: "+zipName+" ("+Array.from(state.formats).map(fmtLabel).join(" + ")+" + keywords.csv + cek-kelayakan-adobe-stock.txt"+(state.lastTransparent?", latar transparan":"")+"). Selamat upload ke stock!");
       btn.disabled=false;
     }).catch(function(){setStatus("Gagal membuat ZIP. Coba kurangi jumlah file.");btn.disabled=false;setProgress(0,false)});
   }
@@ -3837,6 +4436,7 @@ function runDupCheck(announce){
   return n;
 }
 $("dupCheckBtn").addEventListener("click",function(){runDupCheck(true);drawCards();});
+$("stockCheckBtn").addEventListener("click",function(){showStockSummary();});
 
 /* ---------- Kurasi ---------- */
 $("favFilterBtn").addEventListener("click",function(){state.favOnly=!state.favOnly;this.classList.toggle("on",state.favOnly);drawCards();});
@@ -3885,7 +4485,7 @@ function regenerateOne(it){
   }
   else if(GENS[it.key]){var s2=GENS[it.key].fn(r,W,H,pal,uid,cx);it.svg=injectOverlay(s2,r,W,H,eff,pal);}
   else{setStatus("Kartu ini tidak bisa di-regenerate.");TRANSPARENT_BG=!!state.transparent;return;}
-  it.seed=newSeed;it.colors=pal;it.palette=rp.palObj;delete state.dupMap[it.id];
+  it.seed=newSeed;it.colors=pal;it.palette=rp.palObj;delete state.dupMap[it.id];delete it._stockInfo;
   TRANSPARENT_BG=!!state.transparent;
   drawCards();setStatus("↻ "+it.base+" dibuat ulang dengan seed baru"+(it.fav?" (tetap favorit)":"")+".");
 }
@@ -4071,8 +4671,8 @@ $("resetBtn").addEventListener("click",function(){
   var favBtn=$("favFilterBtn");if(favBtn)favBtn.classList.remove("on");
   var defaults={mode:"cepat",batch:"",prompts:$("promptList").value,per:5,size:"4000x2250",pal:"acak",customPal:false,customPalColors:null,bg:false,style:"bebas",customStyle:"",complexity:"med",png:"2000",types:TYPE_KEYS.slice(),iconStyle:"both",iconWeight:"semua",iconCorner:"keduanya",iconColor:"satu",iconBg:"transparent",iconVar:8,iconSelected:["home","search","settings"],iconPrompts:""};
   applySnapshot(defaults);
-  state.formats=new Set(["svg","png"]);
-  $("fmtSeg").querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed","true");x.textContent=(x.dataset.v==="svg"?"SVG \u2713":"PNG \u2713");});
+  state.formats=new Set(["svg","png","eps"]);
+  $("fmtSeg").querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed","true");x.textContent=fmtLabel(x.dataset.v)+" \u2713";});
   renderGallery();updateSeoPreview();
   $("zipBtn").disabled=true;$("regenBtn").disabled=true;
   setProgress(0,false);
