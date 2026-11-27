@@ -172,6 +172,33 @@ textarea:focus,input[type=text]:focus{outline:2px solid var(--accent);outline-of
 .kwpreview{font-size:12.5px;color:var(--muted);line-height:1.55;word-break:break-word;margin-top:6px}
 .filelabel{display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px dashed var(--accent);border-radius:10px;padding:12px;font-weight:800;font-size:13.5px;cursor:pointer;min-height:48px;text-align:center}
 .ratiochips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tracesrcs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.tracesrc{position:relative;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;aspect-ratio:1}
+.tracesrc img{width:100%;height:100%;object-fit:contain;display:block}
+.tracesrc button{position:absolute;top:4px;right:4px;border:none;background:rgba(0,0,0,.65);color:#fff;border-radius:8px;font-weight:800;font-size:12px;min-width:28px;min-height:28px;cursor:pointer}
+.tracesrc .cap{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);color:#fff;font-size:10.5px;font-weight:700;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.checkrow{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;min-height:40px}
+.checkrow input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
+.nodemodal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:80;display:flex;align-items:center;justify-content:center;padding:12px}
+.nodebox{background:var(--surface);color:var(--ink);border-radius:16px;width:100%;max-width:860px;max-height:92vh;overflow:auto;padding:16px 18px;line-height:1.5}
+.nodebox h3{margin:0 0 4px;font-size:17px}
+.nodelayout{display:grid;grid-template-columns:1fr 220px;gap:14px;margin-top:10px}
+@media(max-width:700px){.nodelayout{grid-template-columns:1fr}}
+.nodecanvas{border:1.5px solid var(--line);border-radius:12px;background:#fff;overflow:hidden;touch-action:none}
+.nodecanvas svg{width:100%;height:auto;display:block;touch-action:none}
+.nodecanvas .nodept{fill:#fff;stroke:var(--accent);stroke-width:2;cursor:grab}
+.nodecanvas .nodept.sel{fill:var(--accent2);stroke:#1a1200}
+.nodecanvas .nodepath{cursor:pointer}
+.nodelayers{display:flex;flex-direction:column;gap:6px}
+.nodelayer{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:9px;padding:6px 8px;font-size:12.5px;font-weight:700;cursor:pointer}
+.nodelayer.sel{border-color:var(--accent);background:var(--surface2)}
+.nodelayer .sw{width:18px;height:18px;border-radius:5px;border:1px solid rgba(0,0,0,.2);flex:none}
+.nodelayer input[type=color]{width:34px;height:28px;padding:1px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.nodelayer .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nodelayer button{border:1px solid var(--line);background:var(--surface);border-radius:7px;font-weight:800;font-size:12px;min-width:28px;min-height:28px;cursor:pointer}
+.nodebtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.nodebtns button{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;font-weight:800;font-size:13px;min-height:40px;padding:6px 12px;cursor:pointer}
+.nodebtns button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -204,7 +231,7 @@ textarea:focus,input[type=text]:focus{outline:2px solid var(--accent);outline-of
   <div class="layout">
     <aside class="panel controls" aria-label="Pengaturan generator">
       <h2>Pengaturan</h2>
-      <p class="hint">Tiga cara generate: <b>Mode Cepat</b> dari 12 jenis siap pakai, <b>Dari Prompt</b> — tulis daftar promptmu, satu baris untuk satu desain — atau <b>Ikon</b>, ikon aplikasi/web ala Flaticon di grid 24×24. Setiap file dibuat unik — tidak ada dua yang sama persis.</p>
+      <p class="hint">Empat cara generate: <b>Mode Cepat</b> dari 12 jenis siap pakai, <b>Dari Prompt</b> — tulis daftar promptmu, satu baris untuk satu desain — <b>Ikon</b>, ikon aplikasi/web ala Flaticon di grid 24×24, atau <b>Trace</b> — ubah gambar raster (mis. hasil AI atau logo) jadi vector berkurva mulus yang bisa diedit titik nodenya. Setiap file dibuat unik — tidak ada dua yang sama persis.</p>
 
       <div class="group">
         <span class="glabel">Mode generator</span>
@@ -212,6 +239,7 @@ textarea:focus,input[type=text]:focus{outline:2px solid var(--accent);outline-of
           <button type="button" data-v="cepat" aria-pressed="true" data-tip="Buat vector dari 12 jenis pola bawaan, tanpa menulis prompt.">⚡ Mode Cepat</button>
           <button type="button" data-v="prompt" data-tip="Satu baris prompt = satu desain. Cocok untuk subjek tertentu seperti kucing, koi, atau sakura.">✍️ Dari Prompt</button>
           <button type="button" data-v="ikon" data-tip="Ikon aplikasi/web ala Flaticon di grid 24×24 — outline &amp; solid, ketebalan garis, sudut, dan warna bisa divariasikan.">🔲 Ikon</button>
+          <button type="button" data-v="trace" data-tip="Trace gambar raster (PNG/JPG/WebP) jadi vector berkurva mulus — bisa diedit titik nodenya, siap stock.">🖼 Trace</button>
         </div>
         <p class="hint" id="modeHint" style="margin-top:8px">Mode Cepat: pilih jenis vector di bawah, hasil divariasikan otomatis.</p>
       </div>
@@ -307,6 +335,59 @@ textarea:focus,input[type=text]:focus{outline:2px solid var(--accent);outline-of
           <input type="range" id="iconVar" min="1" max="24" value="8" step="1">
           <p class="hint" id="iconComboInfo" style="margin-top:8px"></p>
         </div>
+      </div>
+
+      <div class="group hidden" id="traceGroup">
+        <span class="glabel">Gambar sumber — maks. 6 (diproses lokal di browser)</span>
+        <p class="hint">Unggah gambar raster (PNG/JPG/WebP, mis. hasil AI atau logo) atau pakai contoh bawaan. Gambar di-trace jadi vector berkurva mulus di artboard 4000 px — tiap kartu hasil bisa dibuka editor nodenya untuk digeser/ditambah/dihapus titiknya.</p>
+        <label class="filelabel" for="traceFile">📷 Pilih gambar… (PNG / JPG / WebP)</label>
+        <input type="file" id="traceFile" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" multiple class="hidden">
+        <div class="rowbtns">
+          <button class="linkbtn" id="traceSampleKoi" type="button" data-tip="Pakai contoh bawaan: ilustrasi ikan koi (beberapa warna).">Contoh: ilustrasi koi</button>
+          <button class="linkbtn" id="traceSampleHeart" type="button" data-tip="Pakai contoh bawaan: ikon hati merah.">Contoh: ikon hati</button>
+          <button class="linkbtn" id="traceClearSrc" type="button" data-tip="Kosongkan semua gambar sumber.">Kosongkan</button>
+        </div>
+        <div class="tracesrcs" id="traceSrcs"></div>
+        <p class="hint" id="traceSrcCount" style="margin-top:8px">Belum ada gambar sumber.</p>
+        <p class="hint">Catatan: gambar sumber tidak tersimpan — setelah aplikasi ditutup dan dibuka lagi, tambahkan lagi gambarnya. Pengaturan trace di bawah ini tersimpan.</p>
+        <div class="group">
+          <span class="glabel">Mode warna</span>
+          <div class="seg seg2" id="traceColorModeSeg">
+            <button type="button" data-v="color" aria-pressed="true" data-tip="Kelompokkan warna gambar dengan k-means (2–12 warna).">Warna (k-means)</button>
+            <button type="button" data-v="mono" data-tip="Hitam-putih: piksel lebih gelap dari ambang jadi tinta.">Hitam-putih</button>
+          </div>
+        </div>
+        <div class="group" id="traceColorsWrap">
+          <div class="rangehead"><label for="traceNumColors">Jumlah warna (k-means)</label><span class="rangeval"><span id="traceNumColorsVal">6</span> warna</span></div>
+          <input type="range" id="traceNumColors" min="2" max="12" value="6" step="1">
+        </div>
+        <div class="group hidden" id="traceMonoWrap">
+          <div class="rangehead"><label for="traceThreshold">Ambang tinta (hitam-putih)</label><span class="rangeval"><span id="traceThresholdVal">160</span></span></div>
+          <input type="range" id="traceThreshold" min="40" max="250" value="160" step="1">
+          <label class="sublabel" for="traceInk">Warna tinta</label>
+          <input type="color" id="traceInk" value="#000000" style="width:100%;height:44px;padding:2px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface)">
+        </div>
+        <label class="checkrow"><input type="checkbox" id="traceRemoveBg" checked> Buang latar jadi transparan <span style="font-weight:600;color:var(--muted)">(warna tepi gambar dibuang)</span></label>
+        <div class="group">
+          <div class="rangehead"><label for="traceTol">Toleransi kontur (detail)</label><span class="rangeval"><span id="traceTolVal">1,1</span></span></div>
+          <input type="range" id="traceTol" min="0.4" max="3" value="1.1" step="0.1">
+          <p class="hint" style="margin-top:6px">Nilai kecil = kontur lebih detail (lebih banyak titik). Nilai besar = kontur lebih sederhana.</p>
+        </div>
+        <div class="group">
+          <div class="rangehead"><label for="traceSmooth">Kehalusan kurva</label><span class="rangeval"><span id="traceSmoothVal">85</span>%</span></div>
+          <input type="range" id="traceSmooth" min="0" max="100" value="85" step="1">
+          <p class="hint" style="margin-top:6px">0% = garis lurus antar titik, 100% = kurva paling mulus. Sudut tajam tetap dipertahankan sebagai sudut.</p>
+        </div>
+        <div class="group">
+          <label for="traceTurd">Saring bercak kecil</label>
+          <select id="traceTurd">
+            <option value="4">Buang bercak &lt; 4 px</option>
+            <option value="24" selected>Buang bercak &lt; 24 px</option>
+            <option value="100">Buang bercak &lt; 100 px</option>
+            <option value="400">Buang bercak &lt; 400 px</option>
+          </select>
+        </div>
+        <label class="checkrow"><input type="checkbox" id="traceSplit"> Pisah set ikon <span style="font-weight:600;color:var(--muted)">(tiap bentuk terpisah jadi kartu sendiri — untuk lembar berisi banyak ikon)</span></label>
       </div>
 
       <div class="group" id="quickGroup">
@@ -505,6 +586,34 @@ textarea:focus,input[type=text]:focus{outline:2px solid var(--accent);outline-of
   </div>
   <footer>Generator Vector Massal · Installable Web App · SVG + PNG · Diunduh sebagai ZIP · Semua proses berjalan lokal di perangkat kamu</footer>
 </div>
+
+  <div id="nodeModal" class="nodemodal hidden" role="dialog" aria-modal="true" aria-label="Editor node">
+    <div class="nodebox">
+      <h3 id="nodeTitle">✎ Editor Node</h3>
+      <p class="hint" id="nodeHint" style="margin:0">Seret titik untuk menggesernya. Klik pada garis untuk menambah titik di situ. Pilih titik lalu tekan "Hapus titik". Perubahan diterapkan ke kartu saat kamu tekan "Terapkan".</p>
+      <div class="nodelayout">
+        <div class="nodecanvas" id="nodeCanvas"></div>
+        <div>
+          <span class="glabel">Lapisan</span>
+          <div class="nodelayers" id="nodeLayers"></div>
+          <div class="group" style="margin-top:12px">
+            <div class="rangehead"><label for="nodeSmooth">Kehalusan kurva</label><span class="rangeval"><span id="nodeSmoothVal">85</span>%</span></div>
+            <input type="range" id="nodeSmooth" min="0" max="100" value="85" step="1">
+          </div>
+          <div class="nodebtns">
+            <button type="button" id="nodeSimplify" data-tip="Rapikan anchor: sederhanakan semua path (Douglas-Peucker).">Sederhanakan</button>
+            <button type="button" id="nodeDelPt" data-tip="Hapus titik yang sedang dipilih (minimal 3 titik per path).">Hapus titik</button>
+            <button type="button" id="nodeDelPath" data-tip="Hapus seluruh path yang sedang dipilih.">Hapus path</button>
+          </div>
+          <p class="hint" id="nodeNote" style="margin-top:10px"></p>
+        </div>
+      </div>
+      <div class="nodebtns">
+        <button type="button" class="primary" id="nodeApply" data-tip="Terapkan edit ke kartu — berlaku ke SVG, EPS 10, PNG, ZIP, dan cek kelayakan.">✓ Terapkan ke kartu</button>
+        <button type="button" id="nodeCancel" data-tip="Buang perubahan dan tutup editor.">Batal</button>
+      </div>
+    </div>
+  </div>
 
 <script>
 "use strict";
@@ -3965,7 +4074,7 @@ function showStockSummary(){
 }
 
 /* ---------- State & UI ---------- */
-var state={items:[],selected:new Set(TYPE_KEYS),complexity:"med",formats:new Set(["svg","png","eps"]),seedBase:Date.now(),mode:"cepat",style:"bebas",lastStyleName:"",modeUsed:"cepat",transparent:false,lastTransparent:false,presets:[],history:[],favOnly:false,seoPlatform:"adobe",customPal:false,itemSeq:0,dupMap:{},iconStyle:"both",iconWeight:"semua",iconCorner:"keduanya",iconColor:"satu",iconBg:"transparent",iconSelected:new Set(["home","search","settings"])};
+var state={items:[],selected:new Set(TYPE_KEYS),complexity:"med",formats:new Set(["svg","png","eps"]),seedBase:Date.now(),mode:"cepat",style:"bebas",lastStyleName:"",modeUsed:"cepat",transparent:false,lastTransparent:false,presets:[],history:[],favOnly:false,seoPlatform:"adobe",customPal:false,itemSeq:0,dupMap:{},iconStyle:"both",iconWeight:"semua",iconCorner:"keduanya",iconColor:"satu",iconBg:"transparent",iconSelected:new Set(["home","search","settings"]),traceSources:[],traceSeq:0,traceNumColors:6,traceMono:false,traceThreshold:160,traceInk:"#000000",traceRemoveBg:true,traceTol:1.1,traceSmooth:0.85,traceTurd:24,traceSplit:false};
 var deferredPrompt=null;
 
 var chipsEl=$("typeChips");
@@ -4001,7 +4110,10 @@ function countPromptsUI(){
 }
 function updateTotal(){
   var per=parseInt($("perType").value,10),total,detail;
-  if(state.mode==="ikon"){
+  if(state.mode==="trace"){
+    var nT=state.traceSources.length;
+    total=nT;detail=nT+" gambar sumber"+(nT?(state.traceSplit?" · pisah set ikon: tiap bentuk jadi kartu sendiri":" · tiap gambar jadi 1 kartu"):" — unggah gambar atau pakai contoh dulu");
+  }else if(state.mode==="ikon"){
     var tgs=iconTargets();
     var varN=parseInt($("iconVar").value,10);
     var cap=0;tgs.forEach(function(t){cap+=Math.min(varN,iconDistinctCount(t.icon?t.icon.id:"umum"));});
@@ -4021,15 +4133,18 @@ $("modeSeg").querySelectorAll("button").forEach(function(b){b.addEventListener("
   b.setAttribute("aria-pressed","true");state.mode=b.dataset.v;
   var isP=state.mode==="prompt";
   var isI=state.mode==="ikon";
+  var isT=state.mode==="trace";
   $("promptGroup").classList.toggle("hidden",!isP);
-  $("quickGroup").classList.toggle("hidden",isP||isI);
+  $("quickGroup").classList.toggle("hidden",isP||isI||isT);
   $("iconGroup").classList.toggle("hidden",!isI);
-  ["perType","sizeSel","pngSizeSel"].forEach(function(id){var g=$(id).closest(".group");if(g)g.classList.toggle("hidden",isI);});
-  ["styleGrid","complexSeg","bgSeg"].forEach(function(id){var el=$(id);if(el){var g=el.closest(".group");if(g)g.classList.toggle("hidden",isI);}});
+  $("traceGroup").classList.toggle("hidden",!isT);
+  ["perType","sizeSel","pngSizeSel"].forEach(function(id){var g=$(id).closest(".group");if(g)g.classList.toggle("hidden",isI||isT);});
+  ["styleGrid","complexSeg","bgSeg"].forEach(function(id){var el=$(id);if(el){var g=el.closest(".group");if(g)g.classList.toggle("hidden",isI||isT);}});
   $("perTypeLabel").textContent=isP?"Variasi per prompt":"Jumlah per jenis";
-  $("modeHint").textContent=isP?"Mode Prompt: tiap baris prompt menjadi desain bertema subjeknya, mengikuti gaya aktif di bawah.":isI?"Mode Ikon: pilih ikon dari katalog dan/atau tulis prompt — tiap ikon dibuat dalam variasi outline/solid, ketebalan, sudut, dan warna.":"Mode Cepat: pilih jenis vector di bawah, hasil divariasikan otomatis.";
-  $("genBtn").textContent=isI?"🎲 Generate Ikon":"🎲 Generate Vector";
+  $("modeHint").textContent=isP?"Mode Prompt: tiap baris prompt menjadi desain bertema subjeknya, mengikuti gaya aktif di bawah.":isI?"Mode Ikon: pilih ikon dari katalog dan/atau tulis prompt — tiap ikon dibuat dalam variasi outline/solid, ketebalan, sudut, dan warna.":isT?"Mode Trace: unggah gambar raster atau pakai contoh, atur trace, lalu tekan Trace Gambar — hasil jadi vector 4000 px yang bisa diedit nodenya.":"Mode Cepat: pilih jenis vector di bawah, hasil divariasikan otomatis.";
+  $("genBtn").textContent=isT?"🖼 Trace Gambar":isI?"🎲 Generate Ikon":"🎲 Generate Vector";
   if(isI){renderCatalog();updateIconComboInfo();}
+  if(isT){renderTraceSources();updateTotal();}
   updateTotal();
 })});
 function updateBatchPreview(){
@@ -4094,6 +4209,7 @@ function generate(newSeed){
   TRANSPARENT_BG=!!state.transparent;
   if(state.mode==="ikon"){generateIcons();return}
   if(state.mode==="prompt"){generateFromPrompts();return}
+  if(state.mode==="trace"){traceAll();return}
   if(state.selected.size===0){setStatus("Pilih minimal satu jenis vector dulu.");return}
   if(newSeed||!state.seedBase)state.seedBase=Date.now();
   var per=parseInt($("perType").value,10);
@@ -4195,7 +4311,7 @@ function drawCards(){
       +(it.prompt?'<div class="promptline">“'+esc(it.prompt)+'”</div>':'')+(it.variant?'<div class="promptline">Varian: '+esc(it.variant)+'</div>':'')+(it.spec?'<div class="promptline">Rumusan: '+it.spec.score+'/7 unsur'+(it.spec.action?' · '+esc(it.spec.action):'')+(it.spec.setting?' · '+esc(it.spec.setting):'')+(it.spec.time?' · '+esc(it.spec.time):'')+(it.spec.colorName?' · '+esc(it.spec.colorName):'')+'</div>':'')
       +'<div class="tags"><span class="tag">'+esc(it.type)+'</span>'+stockTag+(it.transparent?'<span class="tag">⬜ Latar Transparan</span>':'<span class="tag">Latar Berwarna</span>')+(it.styleName?'<span class="tag">'+esc(it.styleName)+'</span>':'')+dupTag+'<span class="tag"><span class="paldots">'+dots+'</span>&nbsp;'+esc(it.palette.name)+'</span></div>'
       +'<div class="cardbtns"><button type="button" data-a="svg" data-tip="Unduh file vector SVG kartu ini — bisa diedit di Illustrator, Figma, atau Canva.">⬇ SVG</button><button type="button" data-a="png" data-tip="Unduh gambar PNG kartu ini.">⬇ PNG</button><button type="button" data-a="eps" data-tip="Unduh file EPS 10 kartu ini — format Adobe Stock / Shutterstock, kompatibel Adobe Illustrator 10, tanpa konversi manual.">⬇ EPS 10</button></div>'+stockDetail
-      +'<div class="cardbtns2"><button type="button" data-a="fav" data-tip="Tandai sebagai favorit — bisa diunduh terpisah sebagai ZIP hanya favorit." class="'+(it.fav?"on":"")+'">'+(it.fav?"★ Favorit":"☆ Favorit")+'</button><button type="button" data-a="lock" data-tip="Kunci variasi ini supaya tidak berubah saat Variasikan Ulang." class="'+(it.locked?"on":"")+'">'+(it.locked?"🔒 Terkunci":"🔓 Kunci seed")+'</button><button type="button" data-a="regen" data-tip="Buat ulang kartu ini dengan variasi baru.">↻ Regen</button></div>'
+      +'<div class="cardbtns2"><button type="button" data-a="fav" data-tip="Tandai sebagai favorit — bisa diunduh terpisah sebagai ZIP hanya favorit." class="'+(it.fav?"on":"")+'">'+(it.fav?"★ Favorit":"☆ Favorit")+'</button><button type="button" data-a="lock" data-tip="Kunci variasi ini supaya tidak berubah saat Variasikan Ulang." class="'+(it.locked?"on":"")+'">'+(it.locked?"🔒 Terkunci":"🔓 Kunci seed")+'</button><button type="button" data-a="regen" data-tip="Buat ulang kartu ini dengan variasi baru.">↻ Regen</button>'+(it.traceDoc?'<button type="button" data-a="node" data-tip="Buka editor node — geser/tambah/hapus titik, atur layer, sederhanakan path.">✎ Node</button>':'')+'</div>'
       +'<div class="cardbtns2"><button type="button" data-a="seo" data-tip="Salin judul + keyword kartu ini sesuai platform SEO yang dipilih.">📋 Salin SEO</button><button type="button" data-a="stock" data-tip="Lihat rincian cek kelayakan Adobe Stock kartu ini (raster, path, anchor, ukuran, catatan flatten EPS 10).">✓ Kelayakan</button><button type="button" data-a="del" data-tip="Hapus kartu ini dari galeri.">✕ Hapus</button></div></div>';
     card.querySelector('[data-a="svg"]').addEventListener("click",function(){downloadBlob(new Blob([it.svg],{type:"image/svg+xml"}),it.base+".svg")});
     card.querySelector('[data-a="png"]').addEventListener("click",function(){pngBlob(it).then(function(b){downloadBlob(b,it.base+".png")})});
@@ -4214,6 +4330,8 @@ function drawCards(){
     card.querySelector('[data-a="lock"]').addEventListener("click",function(){it.locked=!it.locked;drawCards();setStatus(it.locked?("Seed "+it.base+" dikunci — regenerate massal tidak mengubah desain ini lewat kartu ini."):("Kunci seed "+it.base+" dibuka."));});
     card.querySelector('[data-a="del"]').addEventListener("click",function(){state.items=state.items.filter(function(x){return x.id!==it.id});delete state.dupMap[it.id];renderGallery();updateSeoPreview();if(!state.items.length)$("zipBtn").disabled=true;setStatus("File "+it.base+" dihapus dari galeri. Sisa "+state.items.length+" file.");});
     card.querySelector('[data-a="regen"]').addEventListener("click",function(){regenerateOne(it);});
+    var nodeBtn=card.querySelector('[data-a="node"]');
+    if(nodeBtn)nodeBtn.addEventListener("click",function(){openNodeEditor(it);});
     card.querySelector('[data-a="seo"]').addEventListener("click",function(){copySeo(it);});
     grid.appendChild(card);
   });
@@ -4311,10 +4429,10 @@ function buildZip(subset){
     zip.file("cek-kelayakan-adobe-stock.txt", buildStockReport(zipSource,stockRows));
     zip.file("README.txt",
 "GENERATOR VECTOR MASSAL — PAKET STOCK\n=====================================\n\n"+
-"Jumlah file : "+total+"\nNama batch  : "+(batchLabel||"(tanpa nama batch)")+"\nMode        : "+(state.modeUsed==="prompt"?"Dari Prompt":state.modeUsed==="ikon"?"Ikon":"Mode Cepat")+"\nGaya        : "+(state.lastStyleName||"-")+"\nLatar       : "+(state.lastTransparent?"Transparan — SVG tanpa rect latar, PNG dengan alpha. Cocok untuk ikon, stiker & elemen tempel.":"Berwarna — latar penuh sesuai palet/gaya")+"\nUkuran      : "+zipSource[0].w+" x "+zipSource[0].h+" px (SVG dapat diskalakan tanpa batas)\nTanggal     : "+new Date().toLocaleString("id-ID")+"\n\n"+
+"Jumlah file : "+total+"\nNama batch  : "+(batchLabel||"(tanpa nama batch)")+"\nMode        : "+(state.modeUsed==="prompt"?"Dari Prompt":state.modeUsed==="ikon"?"Ikon":state.modeUsed==="trace"?"Trace":"Mode Cepat")+"\nGaya        : "+(state.lastStyleName||"-")+"\nLatar       : "+(state.lastTransparent?"Transparan — SVG tanpa rect latar, PNG dengan alpha. Cocok untuk ikon, stiker & elemen tempel.":"Berwarna — latar penuh sesuai palet/gaya")+"\nUkuran      : "+zipSource[0].w+" x "+zipSource[0].h+" px (SVG dapat diskalakan tanpa batas)\nTanggal     : "+new Date().toLocaleString("id-ID")+"\n\n"+
 "ISI PAKET\n- folder svg/  : file vector SVG siap upload / edit\n- folder png/  : preview PNG resolusi tinggi\n"+(state.formats.has("eps")?"- folder eps/  : file EPS 10 siap upload ke Adobe Stock / Shutterstock (tanpa konversi manual)\n":"")+"- keywords.csv : judul + keyword per file\n- seo-adobe-stock.csv / seo-shutterstock.csv / seo-freepik.txt / seo-canva.txt / seo-vecteezy.csv / seo-envato.txt : judul + keyword terformat per platform\n\n"+
 "EPS 10 OTOMATIS (Adobe Stock & Shutterstock)\nPaket ini sudah berisi file EPS versi 10 di folder eps/ (bila EPS 10 dicentang di Isi ZIP) - kompatibel Adobe Illustrator 10, tanpa konversi manual dari SVG. Transparansi dan gradasi diratakan (flatten) mengikuti aturan EPS 10: warna transparan di-blend ke latar, gradien radial jadi 12 pita warna, gradien linear jadi warna rata-rata titik tengah, mask jadi clip path. Verdict tiap berkas ada di cek-kelayakan-adobe-stock.txt dan lencana di tiap kartu galeri. Catatan: .eps di sini hanya dicek struktural - buka satu .eps di Illustrator/Inkscape sebelum upload.\n\n"+
-"Semua desain dalam paket ini digenerate secara prosedural dan unik per file.\n");    if(state.modeUsed==="ikon"){
+"Semua desain dalam paket ini "+(state.modeUsed==="trace"?"dibuat dari gambar raster (unggah/contoh) yang di-trace jadi vector; titik nodenya bisa diedit lewat tombol ✎ Node di kartu.":"digenerate secara prosedural dan unik per file.")+"\n");    if(state.modeUsed==="ikon"){
       zip.file("README-ikon.txt","PANDUAN IKON — Generator Vector Massal\n\nIsi paket ini\n  svg/  : tiap varian ikon sebagai file SVG (vektor, tajam di ukuran berapa pun).\n  eps/  : tiap varian ikon sebagai file EPS 10 (Adobe Stock / Shutterstock, tanpa konversi manual).\n  png/   : tiap varian ikon sebagai PNG di 8 ukuran, dikelompokkan per ukuran:\n           png/16, png/24, png/32, png/48, png/64, png/128, png/256, png/512.\n  Nama file memakai pola: ikon-<nama>-<outline|solid>-<tipis|sedang|tebal>-<bulat|tajam>-<nnn>.\n\nUkuran PNG yang disarankan\n  16–48 px  : favicon, ikon menu, tombol kecil, tab browser.\n  64–128 px : ikon aplikasi, tombol besar, kartu fitur.\n  256–512 px: splash screen, toko aplikasi (App Store / Google Play), presentasi.\n  SVG        : semua ukuran — dipakai di Figma, Canva, Illustrator, dan web.\n\nLatar\n  Bawaan: transparan (SVG tanpa rect latar, PNG ber-alpha) — siap ditempel di\n  atas warna apa pun. Bila paket ini dibuat dengan latar putih/gelap/palet,\n  latar itu sudah menempel di dalam file SVG dan PNG.\n\nTips pakai\n  - Di web: pakai SVG langsung (inline atau <img>) agar tetap tajam saat di-zoom.\n  - Di Android/iOS: PNG 512 px sebagai sumber ikon launcher, lalu turunkan\n    ukurannya sesuai kebutuhan (192 px, 144 px, 96 px, 72 px, 48 px).\n  - Di Canva/Figma: unggah SVG, lalu ubah warnanya di sana bila perlu.\n\nSemua ikon dalam paket ini digenerate secara prosedural dari grid 24×24\n(varian outline/solid, ketebalan garis, sudut membulat/tajam, dan warna).\n");
     }
 
@@ -4483,6 +4601,18 @@ function regenerateOne(it){
     it.title=it.iconLabel+" — "+it.styleName+" ("+it.variant+")";
     pal=[ncol];rp=rp2;
   }
+  else if(it.traceDoc&&it.traceSourceId){
+    var src2=state.traceSources.find(function(s){return s.id===it.traceSourceId});
+    if(!src2){setStatus("Sumber trace kartu ini tidak tersimpan — unggah lagi gambarnya untuk regenerate.");TRANSPARENT_BG=!!state.transparent;return;}
+    var idx0=state.items.indexOf(it);
+    var fresh=traceSourceToItems(src2);
+    state.items=state.items.filter(function(x){return x.traceSourceId!==it.traceSourceId});
+    fresh.forEach(function(ni,fi){state.items.splice(Math.max(0,idx0+fi),0,ni);});
+    delete state.dupMap[it.id];
+    TRANSPARENT_BG=!!state.transparent;drawCards();updateSeoPreview();
+    setStatus("↻ "+it.base+" di-trace ulang dengan pengaturan trace saat ini ("+fresh.length+" kartu dari sumber yang sama).");
+    return;
+  }
   else if(GENS[it.key]){var s2=GENS[it.key].fn(r,W,H,pal,uid,cx);it.svg=injectOverlay(s2,r,W,H,eff,pal);}
   else{setStatus("Kartu ini tidak bisa di-regenerate.");TRANSPARENT_BG=!!state.transparent;return;}
   it.seed=newSeed;it.colors=pal;it.palette=rp.palObj;delete state.dupMap[it.id];delete it._stockInfo;
@@ -4490,9 +4620,672 @@ function regenerateOne(it){
   drawCards();setStatus("↻ "+it.base+" dibuat ulang dengan seed baru"+(it.fav?" (tetap favorit)":"")+".");
 }
 
+/* ---------- Mode Trace: mesin trace raster -> vector (port statis v16) ----------
+   Konstruksi sendiri mengikuti perilaku versi Muse (trace.ts): k-means
+   deterministik, ambang mono, connected-component, kontur marching-squares
+   (di sini boundary-edge chaining pada grid piksel, setara), Douglas-Peucker,
+   Catmull-Rom -> Bezier dengan deteksi sudut tajam, buang latar dari warna
+   tepi, saring bercak, pisah set ikon. Gambar sumber hanya di memori
+   (sama seperti versi Muse). */
+var TRACE_MAX_DIM=512;   /* raster kerja maks (px) */
+var TRACE_TARGET=4000;   /* artboard hasil (px, sisi terpanjang) */
+function trR1(v){return Math.round(v*10)/10;}
+function trHex(r,g,b){return "#"+((1<<24)+((r&255)<<16)+((g&255)<<8)+(b&255)).toString(16).slice(1);}
+function trLum(r,g,b){return 0.299*r+0.587*g+0.114*b;}
+function trDist2(a,b){var dr=a[0]-b[0],dg=a[1]-b[1],db=a[2]-b[2];return dr*dr+dg*dg+db*db;}
+function trBorderBg(img){
+  var w=img.w,h=img.h,d=img.data,buckets={};
+  function add(x,y){var i=(y*w+x)*4;var key=((d[i]>>4)<<8)|((d[i+1]>>4)<<4)|(d[i+2]>>4);buckets[key]=(buckets[key]||0)+1;}
+  for(var x=0;x<w;x++){add(x,0);add(x,h-1);}
+  for(var y=1;y<h-1;y++){add(0,y);add(w-1,y);}
+  var bk=null,bn=0;for(var key in buckets){if(buckets[key]>bn){bn=buckets[key];bk=key;}}
+  if(bk===null)return [255,255,255];
+  var k=+bk;return [((k>>8)&15)*16+8,((k>>4)&15)*16+8,(k&15)*16+8];
+}
+function trIsBg(r,g,b,bg){return Math.abs(r-bg[0])<=16&&Math.abs(g-bg[1])<=16&&Math.abs(b-bg[2])<=16;}
+function trKmeans(data,valid,k){
+  var buckets={};
+  for(var i=0;i<valid.length;i++){
+    if(!valid[i])continue;
+    var r=data[i*4],g=data[i*4+1],b=data[i*4+2];
+    var key=((r>>4)<<8)|((g>>4)<<4)|(b>>4);
+    var bk=buckets[key];
+    if(bk){bk[0]+=r;bk[1]+=g;bk[2]+=b;bk[3]++;}else buckets[key]=[r,g,b,1];
+  }
+  var list=[];for(var key2 in buckets){var v=buckets[key2];list.push([v[0]/v[3],v[1]/v[3],v[2]/v[3],v[3]]);}
+  if(!list.length)return [];
+  list.sort(function(a,b){return trLum(a[0],a[1],a[2])-trLum(b[0],b[1],b[2]);});
+  var centers=[];
+  for(var c=0;c<k;c++){var s=list[Math.floor((c+0.5)*list.length/k)];centers.push([s[0],s[1],s[2]]);}
+  for(var it=0;it<12;it++){
+    var sums=[];for(var j=0;j<k;j++)sums.push([0,0,0,0]);
+    for(var m=0;m<list.length;m++){
+      var p=list[m],bi=0,bd=Infinity;
+      for(var j2=0;j2<k;j2++){var dd=trDist2(p,centers[j2]);if(dd<bd){bd=dd;bi=j2;}}
+      var sm=sums[bi];sm[0]+=p[0]*p[3];sm[1]+=p[1]*p[3];sm[2]+=p[2]*p[3];sm[3]+=p[3];
+    }
+    var moved=0;
+    for(var j3=0;j3<k;j3++){var sm2=sums[j3];if(sm2[3]>0){var nc=[sm2[0]/sm2[3],sm2[1]/sm2[3],sm2[2]/sm2[3]];moved+=Math.abs(nc[0]-centers[j3][0])+Math.abs(nc[1]-centers[j3][1])+Math.abs(nc[2]-centers[j3][2]);centers[j3]=nc;}}
+    if(moved<0.5)break;
+  }
+  return centers.map(function(c){return [Math.round(c[0]),Math.round(c[1]),Math.round(c[2])];});
+}
+function trLabelComponents(mask,W,H){
+  var comp=new Int32Array(W*H).fill(-1),sizes=[],count=0,stack=new Int32Array(W*H);
+  for(var i=0;i<W*H;i++){
+    if(!mask[i]||comp[i]>=0)continue;
+    var sp=0;stack[sp++]=i;comp[i]=count;var sz=0;
+    while(sp>0){
+      var cur=stack[--sp];sz++;
+      var cx=cur%W,cy=(cur/W)|0;
+      if(cx>0&&mask[cur-1]&&comp[cur-1]<0){comp[cur-1]=count;stack[sp++]=cur-1;}
+      if(cx<W-1&&mask[cur+1]&&comp[cur+1]<0){comp[cur+1]=count;stack[sp++]=cur+1;}
+      if(cy>0&&mask[cur-W]&&comp[cur-W]<0){comp[cur-W]=count;stack[sp++]=cur-W;}
+      if(cy<H-1&&mask[cur+W]&&comp[cur+W]<0){comp[cur+W]=count;stack[sp++]=cur+W;}
+    }
+    sizes.push(sz);count++;
+  }
+  return {comp:comp,sizes:sizes,count:count};
+}
+function trTraceContours(mask,W,H){
+  var edges={};
+  function addEdge(x1,y1,x2,y2){var k=x1+","+y1;var a=edges[k];if(a)a.push([x2,y2,false]);else edges[k]=[[x2,y2,false]];}
+  for(var y=0;y<H;y++){
+    for(var x=0;x<W;x++){
+      if(!mask[y*W+x])continue;
+      if(y===0||!mask[(y-1)*W+x])addEdge(x,y,x+1,y);
+      if(x===W-1||!mask[y*W+x+1])addEdge(x+1,y,x+1,y+1);
+      if(y===H-1||!mask[(y+1)*W+x])addEdge(x+1,y+1,x,y+1);
+      if(x===0||!mask[y*W+x-1])addEdge(x,y+1,x,y);
+    }
+  }
+  var loops=[];
+  var starts=Object.keys(edges);
+  for(var si=0;si<starts.length;si++){
+    var list=edges[starts[si]];
+    for(var ei=0;ei<list.length;ei++){
+      if(list[ei][2])continue;
+      var parts=starts[si].split(","),sx0=+parts[0],sy0=+parts[1];
+      var loop=[[sx0,sy0]],cx=sx0,cy=sy0,guard=0;
+      while(guard++<200000){
+        var nxts=edges[cx+","+cy],nxt=null;
+        if(nxts){for(var ni=0;ni<nxts.length;ni++){if(!nxts[ni][2]){nxt=nxts[ni];break;}}}
+        if(!nxt)break;
+        nxt[2]=true;cx=nxt[0];cy=nxt[1];
+        if(cx===sx0&&cy===sy0)break;
+        loop.push([cx,cy]);
+      }
+      if(loop.length>=3)loops.push(loop);
+    }
+  }
+  return loops;
+}
+function trLoopArea(pts){
+  var a=0;for(var i=0;i<pts.length;i++){var p=pts[i],q=pts[(i+1)%pts.length];a+=p[0]*q[1]-q[0]*p[1];}
+  return Math.abs(a)/2;
+}
+function trDpSimplifyLoop(pts,eps){
+  if(pts.length<=3)return pts.slice();
+  var n=pts.length,bi=0,best=-1;
+  for(var i=0;i<n;i++){
+    var a=pts[(i-1+n)%n],b=pts[i],c=pts[(i+1)%n];
+    var v1x=b[0]-a[0],v1y=b[1]-a[1],v2x=c[0]-b[0],v2y=c[1]-b[1];
+    var l1=Math.hypot(v1x,v1y)||1,l2=Math.hypot(v2x,v2y)||1;
+    var turn=Math.acos(Math.max(-1,Math.min(1,(v1x*v2x+v1y*v2y)/(l1*l2))));
+    if(turn>best){best=turn;bi=i;}
+  }
+  var rot=[];for(var j=0;j<n;j++)rot.push(pts[(bi+j)%n]);
+  var keep=new Uint8Array(n);keep[0]=1;keep[n-1]=1;
+  var stack=[[0,n-1]];
+  while(stack.length){
+    var seg=stack.pop(),i0=seg[0],i1=seg[1];
+    if(i1<=i0+1)continue;
+    var ax=rot[i0][0],ay=rot[i0][1],bx=rot[i1][0],by=rot[i1][1];
+    var dx=bx-ax,dy=by-ay,len2=dx*dx+dy*dy,md=-1,mi=-1;
+    for(var k=i0+1;k<i1;k++){
+      var px=rot[k][0],py=rot[k][1];
+      var t=len2?((px-ax)*dx+(py-ay)*dy)/len2:0;t=Math.max(0,Math.min(1,t));
+      var d=Math.hypot(px-(ax+t*dx),py-(ay+t*dy));
+      if(d>md){md=d;mi=k;}
+    }
+    if(md>eps){keep[mi]=1;stack.push([i0,mi]);stack.push([mi,i1]);}
+  }
+  var out=[];for(var q=0;q<n;q++)if(keep[q])out.push(rot[q]);
+  return out.length>=3?out:pts.slice();
+}
+function trIsCorner(a,b,c){
+  var v1x=b[0]-a[0],v1y=b[1]-a[1],v2x=c[0]-b[0],v2y=c[1]-b[1];
+  var l1=Math.hypot(v1x,v1y),l2=Math.hypot(v2x,v2y);
+  if(!l1||!l2)return true;
+  var ang=Math.acos(Math.max(-1,Math.min(1,(v1x*v2x+v1y*v2y)/(l1*l2))))*180/Math.PI;
+  return ang>55;
+}
+function trLoopsToPathD(loops,smooth,sx,sy){
+  sx=sx||1;sy=sy||1;
+  var s=Math.max(0,Math.min(1,smooth)),d="";
+  loops.forEach(function(loop){
+    if(!loop||loop.length<3)return;
+    var n=loop.length;
+    var P=loop.map(function(p){return [trR1(p[0]*sx),trR1(p[1]*sy)];});
+    d+="M"+P[0][0]+" "+P[0][1];
+    for(var i=0;i<n;i++){
+      var p0=P[(i-1+n)%n],p1=P[i],p2=P[(i+1)%n],p3=P[(i+2)%n];
+      if(s<=0.01||trIsCorner(p0,p1,p2)||trIsCorner(p1,p2,p3)){
+        d+="L"+p2[0]+" "+p2[1];
+      }else{
+        var c1x=p1[0]+(p2[0]-p0[0])*s/6,c1y=p1[1]+(p2[1]-p0[1])*s/6;
+        var c2x=p2[0]-(p3[0]-p1[0])*s/6,c2y=p2[1]-(p3[1]-p1[1])*s/6;
+        d+="C"+trR1(c1x)+" "+trR1(c1y)+" "+trR1(c2x)+" "+trR1(c2y)+" "+p2[0]+" "+p2[1];
+      }
+    }
+    d+="Z";
+  });
+  return d;
+}
+function traceDocToSvg(doc,outW,outH,smooth){
+  var sx=outW/doc.w,sy=outH/doc.h;
+  var parts=['<svg xmlns="http://www.w3.org/2000/svg" width="'+outW+'" height="'+outH+'" viewBox="0 0 '+outW+' '+outH+'">'];
+  doc.layers.forEach(function(L){
+    if(!L.visible)return;
+    var d=trLoopsToPathD(L.paths,smooth,sx,sy);
+    if(d)parts.push('<path d="'+d+'" fill="'+L.color+'" fill-rule="evenodd"/>');
+  });
+  parts.push('</svg>');
+  return parts.join('');
+}
+function trCountAnchors(doc){
+  var n=0;doc.layers.forEach(function(L){L.paths.forEach(function(p){n+=p.length;});});
+  return n;
+}
+function traceRaster(img,opts){
+  var W=img.w,H=img.h,d=img.data;
+  var bg=opts.removeBg?trBorderBg(img):null;
+  var valid=new Uint8Array(W*H),nValid=0;
+  for(var i=0;i<W*H;i++){
+    if(d[i*4+3]<128)continue;
+    if(bg&&trIsBg(d[i*4],d[i*4+1],d[i*4+2],bg))continue;
+    valid[i]=1;nValid++;
+  }
+  if(!nValid)return {docs:[],colors:[],outW:0,outH:0};
+  var centers,labels=new Int16Array(W*H).fill(-1);
+  if(opts.mode==="mono"){
+    centers=[[opts.ink[0],opts.ink[1],opts.ink[2]]];
+    for(var j=0;j<W*H;j++){
+      if(!valid[j])continue;
+      labels[j]=trLum(d[j*4],d[j*4+1],d[j*4+2])<opts.threshold?0:-1;
+    }
+  }else{
+    centers=trKmeans(d,valid,opts.numColors);
+    if(!centers.length)return {docs:[],colors:[],outW:0,outH:0};
+    for(var j2=0;j2<W*H;j2++){
+      if(!valid[j2])continue;
+      var bi=0,bd=Infinity;
+      for(var c2=0;c2<centers.length;c2++){var dd=trDist2([d[j2*4],d[j2*4+1],d[j2*4+2]],centers[c2]);if(dd<bd){bd=dd;bi=c2;}}
+      labels[j2]=bi;
+    }
+  }
+  var k=centers.length;
+  var compOf=new Int32Array(W*H).fill(-1),compMeta=[];
+  for(var c3=0;c3<k;c3++){
+    var mask=new Uint8Array(W*H);
+    for(var j3=0;j3<W*H;j3++)if(labels[j3]===c3)mask[j3]=1;
+    var lab=trLabelComponents(mask,W,H);
+    var l2g=new Int32Array(lab.count).fill(-1);
+    for(var ci=0;ci<lab.count;ci++){
+      if(lab.sizes[ci]<opts.turd)continue;
+      l2g[ci]=compMeta.length;
+      compMeta.push({color:c3,size:lab.sizes[ci]});
+    }
+    for(var j4=0;j4<W*H;j4++){var lc=lab.comp[j4];if(lc>=0&&l2g[lc]>=0)compOf[j4]=l2g[lc];}
+  }
+  if(!compMeta.length)return {docs:[],colors:[],outW:0,outH:0};
+  var colorLoops=[];
+  for(var c4=0;c4<k;c4++){
+    var mask2=new Uint8Array(W*H);
+    for(var j5=0;j5<W*H;j5++){if(compOf[j5]>=0&&compMeta[compOf[j5]].color===c4)mask2[j5]=1;}
+    var loops=trTraceContours(mask2,W,H),clean=[];
+    for(var li=0;li<loops.length;li++){
+      var s2=trDpSimplifyLoop(loops[li],opts.tol);
+      if(s2.length>=3&&trLoopArea(s2)>=1)clean.push(s2);
+    }
+    colorLoops.push(clean);
+  }
+  function layerColor(c){return trHex(centers[c][0],centers[c][1],centers[c][2]);}
+  var docs=[];
+  if(opts.split){
+    var fgMask=new Uint8Array(W*H);
+    for(var j6=0;j6<W*H;j6++)if(compOf[j6]>=0)fgMask[j6]=1;
+    var fgLab=trLabelComponents(fgMask,W,H);
+    var groups={};
+    for(var c5=0;c5<k;c5++){
+      colorLoops[c5].forEach(function(loop){
+        var p0=loop[0],fg=-1;
+        var cands=[[Math.floor(p0[0]),Math.floor(p0[1])],[Math.floor(p0[0]),Math.ceil(p0[1])-1],[Math.ceil(p0[0])-1,Math.floor(p0[1])],[Math.ceil(p0[0])-1,Math.ceil(p0[1])-1]];
+        for(var ci2=0;ci2<cands.length;ci2++){
+          var fx=cands[ci2][0],fy=cands[ci2][1];
+          if(fx>=0&&fx<W&&fy>=0&&fy<H){var v=fgLab.comp[fy*W+fx];if(v>=0){fg=v;break;}}
+        }
+        if(fg<0)return;
+        (groups[fg]=groups[fg]||{})[c5]=(groups[fg][c5]||[]).concat([loop]);
+      });
+    }
+    Object.keys(groups).forEach(function(fgKey){
+      var g=groups[fgKey],layers=[];
+      for(var c6=0;c6<k;c6++){if(g[c6]&&g[c6].length)layers.push({color:layerColor(c6),visible:true,paths:g[c6]});}
+      if(layers.length)docs.push({w:W,h:H,smooth:opts.smooth,layers:layers});
+    });
+  }else{
+    var layers0=[];
+    for(var c7=0;c7<k;c7++){if(colorLoops[c7].length)layers0.push({color:layerColor(c7),visible:true,paths:colorLoops[c7]});}
+    if(layers0.length)docs.push({w:W,h:H,smooth:opts.smooth,layers:layers0});
+  }
+  var colors=[];
+  docs.forEach(function(dc){dc.layers.forEach(function(L){if(colors.indexOf(L.color)<0)colors.push(L.color);});});
+  var sc=TRACE_TARGET/Math.max(W,H);
+  return {docs:docs,colors:colors,outW:Math.round(W*sc),outH:Math.round(H*sc)};
+}
+
+/* ---------- Mode Trace: sumber gambar, contoh, panel ---------- */
+function trHexToRgb(hex){var h=String(hex||"#000000").replace("#","");if(h.length===3)h=h.split("").map(function(c){return c+c;}).join("");var n=parseInt(h,16);return [(n>>16)&255,(n>>8)&255,n&255];}
+function currentTraceOpts(){
+  return {mode:state.traceMono?"mono":"color",numColors:state.traceNumColors,threshold:state.traceThreshold,ink:trHexToRgb(state.traceInk),removeBg:state.traceRemoveBg,turd:state.traceTurd,tol:state.traceTol,smooth:state.traceSmooth,split:state.traceSplit};
+}
+function loadImageToWork(dataUrl){
+  return new Promise(function(resolve,reject){
+    var img=new Image();
+    img.onload=function(){
+      var iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
+      if(!iw||!ih){reject(new Error("Gambar tidak bisa dibaca"));return;}
+      var sc=Math.min(1,TRACE_MAX_DIM/Math.max(iw,ih));
+      var w=Math.max(1,Math.round(iw*sc)),h=Math.max(1,Math.round(ih*sc));
+      var c=document.createElement("canvas");c.width=w;c.height=h;
+      var ctx=c.getContext("2d");if(!ctx){reject(new Error("Canvas 2D tidak tersedia"));return;}
+      ctx.drawImage(img,0,0,w,h);
+      var d=ctx.getImageData(0,0,w,h);
+      resolve({w:w,h:h,data:d.data});
+    };
+    img.onerror=function(){reject(new Error("Gambar tidak bisa dibaca"));};
+    img.src=dataUrl;
+  });
+}
+function drawSampleCanvas(kind){
+  var c=document.createElement("canvas");c.width=512;c.height=512;
+  var x=c.getContext("2d");
+  if(kind==="heart"){
+    x.fillStyle="#ffffff";x.fillRect(0,0,512,512);
+    x.fillStyle="#e63946";
+    x.beginPath();
+    x.moveTo(256,424);
+    x.bezierCurveTo(92,302,80,152,180,110);
+    x.bezierCurveTo(230,88,256,128,256,150);
+    x.bezierCurveTo(256,128,282,88,332,110);
+    x.bezierCurveTo(432,152,420,302,256,424);
+    x.fill();
+    x.fillStyle="#ff8a94";
+    x.beginPath();x.ellipse(182,182,44,26,-0.6,0,Math.PI*2);x.fill();
+    x.fillStyle="#ffffff";
+    x.beginPath();x.ellipse(330,150,16,16,0,0,Math.PI*2);x.fill();
+    x.beginPath();x.ellipse(356,178,9,9,0,0,Math.PI*2);x.fill();
+    return c;
+  }
+  /* ilustrasi koi: kolam biru muda, ikan oren, sirip, bercak putih & hitam */
+  x.fillStyle="#cfeef5";x.fillRect(0,0,512,512);
+  x.fillStyle="#a9dce9";
+  x.beginPath();x.ellipse(120,90,86,16,0,0,Math.PI*2);x.fill();
+  x.beginPath();x.ellipse(380,430,110,18,0,0,Math.PI*2);x.fill();
+  x.beginPath();x.ellipse(420,120,60,12,0,0,Math.PI*2);x.fill();
+  x.fillStyle="#ffffff";
+  x.beginPath();x.ellipse(90,150,10,10,0,0,Math.PI*2);x.fill();
+  x.beginPath();x.ellipse(118,128,7,7,0,0,Math.PI*2);x.fill();
+  x.beginPath();x.ellipse(452,330,9,9,0,0,Math.PI*2);x.fill();
+  /* ekor */
+  x.fillStyle="#f9a55c";
+  x.beginPath();
+  x.moveTo(388,250);
+  x.bezierCurveTo(428,214,466,200,482,206);
+  x.bezierCurveTo(470,238,462,250,462,256);
+  x.bezierCurveTo(462,262,470,276,482,306);
+  x.bezierCurveTo(464,312,428,294,388,264);
+  x.closePath();x.fill();
+  /* badan */
+  x.fillStyle="#f4842c";
+  x.beginPath();
+  x.moveTo(106,254);
+  x.bezierCurveTo(140,194,262,184,332,214);
+  x.bezierCurveTo(376,230,396,248,398,256);
+  x.bezierCurveTo(396,266,374,282,330,296);
+  x.bezierCurveTo(250,318,150,312,112,272);
+  x.bezierCurveTo(104,264,103,260,106,254);
+  x.fill();
+  /* sirip punggung & sirip dada */
+  x.fillStyle="#d96a1e";
+  x.beginPath();x.ellipse(258,196,52,16,-0.12,0,Math.PI*2);x.fill();
+  x.fillStyle="#f9a55c";
+  x.beginPath();x.ellipse(238,300,44,14,0.35,0,Math.PI*2);x.fill();
+  /* bercak putih */
+  x.fillStyle="#ffffff";
+  x.beginPath();x.ellipse(205,232,46,22,-0.3,0,Math.PI*2);x.fill();
+  x.beginPath();x.ellipse(305,272,36,18,0.2,0,Math.PI*2);x.fill();
+  /* bintik hitam */
+  x.fillStyle="#222222";
+  x.beginPath();x.ellipse(258,238,15,11,0.4,0,Math.PI*2);x.fill();
+  x.beginPath();x.ellipse(338,252,11,8,-0.3,0,Math.PI*2);x.fill();
+  x.beginPath();x.ellipse(168,268,12,9,0.2,0,Math.PI*2);x.fill();
+  /* mata, mulut, kumis */
+  x.fillStyle="#ffffff";
+  x.beginPath();x.ellipse(142,244,10,10,0,0,Math.PI*2);x.fill();
+  x.fillStyle="#1a1a1a";
+  x.beginPath();x.ellipse(142,244,5,5,0,0,Math.PI*2);x.fill();
+  x.strokeStyle="#d96a1e";x.lineWidth=3;x.lineCap="round";
+  x.beginPath();x.moveTo(112,262);x.lineTo(82,276);x.stroke();
+  x.beginPath();x.moveTo(112,250);x.lineTo(84,238);x.stroke();
+  /* daun teratai */
+  x.fillStyle="#69b578";
+  x.beginPath();x.ellipse(96,432,72,22,0,0,Math.PI*2);x.fill();
+  return c;
+}
+function addSampleSource(kind){
+  if(state.traceSources.length>=6){setStatus("Maks. 6 gambar sumber.");return;}
+  var c=drawSampleCanvas(kind);
+  var name=kind==="heart"?"contoh-ikon-hati.png":"contoh-ilustrasi-koi.png";
+  var ctx=c.getContext("2d");
+  var d=ctx.getImageData(0,0,512,512);
+  state.traceSources.push({id:++state.traceSeq,name:name,dataUrl:c.toDataURL("image/png"),img:{w:512,h:512,data:d.data}});
+  renderTraceSources();updateTotal();
+  setStatus("Contoh ditambahkan: "+name+" — tekan Trace Gambar.");
+}
+function traceSourceToItems(src){
+  var opts=currentTraceOpts();
+  var res=traceRaster(src.img,opts);
+  var items=[];
+  var slug=slugify(src.name.replace(/\.[a-z0-9]+$/i,""))||"gambar";
+  res.docs.forEach(function(doc,di){
+    var svg=traceDocToSvg(doc,res.outW,res.outH,opts.smooth);
+    var base="trace-"+slug+"-"+("00"+(di+1)).slice(-3);
+    var kw="trace vector, vectorized image, "+slug.replace(/-/g," ")+", stock vector, isolated on transparent, adobe stock vector";
+    items.push({id:++state.itemSeq,seed:(Date.now()+di*7919+src.id*104729)>>>0,fav:false,locked:false,
+      key:"trace-"+src.id,type:"Trace · "+src.name,palette:{name:"Trace"},colors:res.colors.slice(),
+      w:res.outW,h:res.outH,svg:svg,base:base,prompt:src.name,styleName:"Trace",
+      transparent:opts.removeBg,title:"Trace — "+src.name,kw:kw,
+      traceDoc:doc,traceSourceId:src.id,traceWork:{w:src.img.w,h:src.img.h}});
+  });
+  return items;
+}
+async function traceAll(){
+  if(!state.traceSources.length){setStatus("Belum ada gambar sumber — unggah gambar atau pakai contoh dulu.");return;}
+  setStatus("Men-trace "+state.traceSources.length+" gambar…");
+  var items=[];
+  for(var i=0;i<state.traceSources.length;i++){
+    var src=state.traceSources[i];
+    try{
+      var its=traceSourceToItems(src);
+      its.forEach(function(it){items.push(it);});
+    }catch(e){setStatus("Gagal trace "+src.name+": "+(e&&e.message||e));}
+    await new Promise(function(r){setTimeout(r,0);});
+  }
+  if(!items.length){setStatus("Trace tidak menangkap bentuk apa pun — coba turunkan jumlah warna, ubah ambang hitam-putih, atau matikan buang latar.");return;}
+  state.items=items;state.modeUsed="trace";state.lastStyleName="Trace";state.lastTransparent=state.traceRemoveBg;
+  renderGallery();updateSeoPreview();
+  $("zipBtn").disabled=false;$("regenBtn").disabled=false;
+  pushHistory(items.length);
+  setStatus("Berhasil trace "+items.length+" kartu dari "+state.traceSources.length+" gambar (artboard "+items[0].w+"×"+items[0].h+" px) — buka ✎ Node di kartu untuk mengedit titiknya.");
+}
+function renderTraceSources(){
+  var box=$("traceSrcs");if(!box)return;
+  box.innerHTML="";
+  state.traceSources.forEach(function(src){
+    var d=document.createElement("div");d.className="tracesrc";
+    d.innerHTML='<img src="'+src.dataUrl+'" alt=""><span class="cap">'+esc(src.name)+'</span>';
+    var b=document.createElement("button");b.type="button";b.textContent="✕";b.setAttribute("data-tip","Hapus gambar sumber ini.");
+    b.addEventListener("click",function(){state.traceSources=state.traceSources.filter(function(s){return s.id!==src.id;});renderTraceSources();updateTotal();});
+    d.appendChild(b);box.appendChild(d);
+  });
+  var c=$("traceSrcCount");
+  if(c)c.textContent=state.traceSources.length?state.traceSources.length+" gambar sumber (maks. 6).":"Belum ada gambar sumber.";
+}
+function syncTraceMonoWrap(){
+  var mono=state.traceMono;
+  $("traceColorsWrap").classList.toggle("hidden",mono);
+  $("traceMonoWrap").classList.toggle("hidden",!mono);
+}
+$("traceFile").addEventListener("change",function(){
+  var files=this.files||[];
+  var room=6-state.traceSources.length;
+  if(files.length>room)setStatus("Maks. 6 gambar sumber — hanya "+Math.max(0,room)+" pertama yang ditambahkan.");
+  var list=Array.prototype.slice.call(files,0,Math.max(0,room));
+  var pending=list.length;
+  if(!pending){this.value="";return;}
+  list.forEach(function(f){
+    var rd=new FileReader();
+    rd.onload=function(){
+      loadImageToWork(String(rd.result)).then(function(img){
+        state.traceSources.push({id:++state.traceSeq,name:f.name,dataUrl:String(rd.result),img:img});
+        renderTraceSources();updateTotal();
+        if(--pending===0)setStatus(state.traceSources.length+" gambar sumber siap — tekan Trace Gambar.");
+      }).catch(function(e){if(--pending===0){renderTraceSources();updateTotal();}setStatus("Gagal membaca "+f.name+": "+(e&&e.message||e));});
+    };
+    rd.onerror=function(){if(--pending===0){renderTraceSources();updateTotal();}setStatus("Gagal membaca file "+f.name+".");};
+    rd.readAsDataURL(f);
+  });
+  this.value="";
+});
+$("traceSampleKoi").addEventListener("click",function(){addSampleSource("koi");});
+$("traceSampleHeart").addEventListener("click",function(){addSampleSource("heart");});
+$("traceClearSrc").addEventListener("click",function(){state.traceSources=[];renderTraceSources();updateTotal();setStatus("Gambar sumber dikosongkan.");});
+$("traceColorModeSeg").querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){
+  setSeg("traceColorModeSeg",b.dataset.v);state.traceMono=(b.dataset.v==="mono");syncTraceMonoWrap();updateTotal();
+});});
+$("traceNumColors").addEventListener("input",function(){state.traceNumColors=parseInt(this.value,10);$("traceNumColorsVal").textContent=this.value;});
+$("traceThreshold").addEventListener("input",function(){state.traceThreshold=parseInt(this.value,10);$("traceThresholdVal").textContent=this.value;});
+$("traceInk").addEventListener("input",function(){state.traceInk=this.value;});
+$("traceRemoveBg").addEventListener("change",function(){state.traceRemoveBg=this.checked;});
+$("traceTol").addEventListener("input",function(){state.traceTol=parseFloat(this.value);$("traceTolVal").textContent=this.value.replace(".",",");});
+$("traceSmooth").addEventListener("input",function(){state.traceSmooth=parseInt(this.value,10)/100;$("traceSmoothVal").textContent=this.value;});
+$("traceTurd").addEventListener("change",function(){state.traceTurd=parseInt(this.value,10);});
+$("traceSplit").addEventListener("change",function(){state.traceSplit=this.checked;updateTotal();});
+syncTraceMonoWrap();renderTraceSources();
+
+/* ---------- Mode Trace: editor node ---------- */
+var nodeEd=null;
+function openNodeEditor(it){
+  if(!it.traceDoc){setStatus("Kartu ini bukan hasil trace.");return;}
+  nodeEd={item:it,doc:JSON.parse(JSON.stringify(it.traceDoc)),selLayer:0,selPath:-1,selPt:-1,smooth:(it.traceDoc.smooth!=null?it.traceDoc.smooth:state.traceSmooth),drag:null};
+  $("nodeTitle").textContent="✎ Editor Node — "+it.base;
+  $("nodeSmooth").value=Math.round(nodeEd.smooth*100);
+  $("nodeSmoothVal").textContent=Math.round(nodeEd.smooth*100);
+  renderNodeLayers();renderNodeCanvas();
+  nodeNote("Klik sebuah garis untuk memilih path-nya, lalu seret titiknya.");
+  $("nodeModal").classList.remove("hidden");
+}
+function nodeNote(t){var n=$("nodeNote");if(n)n.textContent=t||"";}
+function closeNodeModal(){$("nodeModal").classList.add("hidden");nodeEd=null;}
+function nodeSvgPoint(evt){
+  var svg=$("nodeCanvas").querySelector("svg");if(!svg)return null;
+  var r=svg.getBoundingClientRect();
+  if(!r.width||!r.height)return null;
+  return {x:(evt.clientX-r.left)/r.width*nodeEd.doc.w,y:(evt.clientY-r.top)/r.height*nodeEd.doc.h};
+}
+function renderNodeCanvas(){
+  var cv=$("nodeCanvas");if(!nodeEd){cv.innerHTML="";return;}
+  var doc=nodeEd.doc;
+  var s='<svg viewBox="0 0 '+doc.w+' '+doc.h+'" xmlns="http://www.w3.org/2000/svg">';
+  doc.layers.forEach(function(L,li){
+    if(!L.visible)return;
+    var d=trLoopsToPathD(L.paths,nodeEd.smooth,1,1);
+    if(!d)return;
+    s+='<path class="nodepath-vis" data-layer="'+li+'" d="'+d+'" fill="'+L.color+'" fill-rule="evenodd" pointer-events="none"/>';
+    L.paths.forEach(function(loop,pi){
+      var hd=trLoopsToPathD([loop],nodeEd.smooth,1,1);
+      if(hd)s+='<path class="nodepath" data-layer="'+li+'" data-path="'+pi+'" d="'+hd+'" fill="none" stroke="rgba(0,0,0,0)" stroke-width="14" pointer-events="stroke"/>';
+    });
+  });
+  if(nodeEd.selLayer>=0&&nodeEd.selPath>=0){
+    var L2=doc.layers[nodeEd.selLayer];
+    if(L2&&L2.visible){
+      var loop=L2.paths[nodeEd.selPath];
+      if(loop)loop.forEach(function(p,pi){
+        s+='<circle class="nodept'+(pi===nodeEd.selPt?" sel":"")+'" cx="'+trR1(p[0])+'" cy="'+trR1(p[1])+'" r="7" data-layer="'+nodeEd.selLayer+'" data-path="'+nodeEd.selPath+'" data-pt="'+pi+'"/>';
+      });
+    }
+  }
+  s+='</svg>';
+  cv.innerHTML=s;
+}
+function nodeRefreshLayerEls(li){
+  var cv=$("nodeCanvas");if(!nodeEd)return;
+  var doc=nodeEd.doc,L=doc.layers[li];if(!L)return;
+  var vis=cv.querySelector('path.nodepath-vis[data-layer="'+li+'"]');
+  if(vis)vis.setAttribute("d",trLoopsToPathD(L.paths,nodeEd.smooth,1,1));
+  L.paths.forEach(function(loop,pi){
+    var hp=cv.querySelector('path.nodepath[data-layer="'+li+'"][data-path="'+pi+'"]');
+    if(hp)hp.setAttribute("d",trLoopsToPathD([loop],nodeEd.smooth,1,1));
+  });
+}
+function renderNodeLayers(){
+  var box=$("nodeLayers");if(!nodeEd){box.innerHTML="";return;}
+  box.innerHTML="";
+  nodeEd.doc.layers.forEach(function(L,li){
+    var row=document.createElement("div");
+    row.className="nodelayer"+(li===nodeEd.selLayer?" sel":"");
+    var sw=document.createElement("span");sw.className="sw";sw.style.background=L.color;row.appendChild(sw);
+    var nm=document.createElement("span");nm.className="nm";nm.textContent="Lapisan "+(li+1)+" · "+L.color+" · "+L.paths.length+" path";row.appendChild(nm);
+    var ci=document.createElement("input");ci.type="color";ci.value=L.color;ci.title="Ganti warna lapisan";
+    ci.addEventListener("input",function(){L.color=ci.value;sw.style.background=ci.value;nm.textContent="Lapisan "+(li+1)+" · "+ci.value+" · "+L.paths.length+" path";renderNodeCanvas();});
+    ci.addEventListener("click",function(e){e.stopPropagation();});
+    row.appendChild(ci);
+    var eye=document.createElement("button");eye.type="button";eye.textContent=L.visible?"👁":"🚫";eye.title=L.visible?"Sembunyikan lapisan":"Tampilkan lapisan";
+    eye.addEventListener("click",function(e){e.stopPropagation();L.visible=!L.visible;eye.textContent=L.visible?"👁":"🚫";eye.title=L.visible?"Sembunyikan lapisan":"Tampilkan lapisan";renderNodeCanvas();});
+    row.appendChild(eye);
+    var del=document.createElement("button");del.type="button";del.textContent="✕";del.title="Hapus lapisan";
+    del.addEventListener("click",function(e){
+      e.stopPropagation();
+      if(nodeEd.doc.layers.length<=1){nodeNote("Tidak bisa hapus — minimal 1 lapisan.");return;}
+      nodeEd.doc.layers.splice(li,1);
+      if(nodeEd.selLayer>=nodeEd.doc.layers.length)nodeEd.selLayer=nodeEd.doc.layers.length-1;
+      nodeEd.selPath=-1;nodeEd.selPt=-1;
+      renderNodeLayers();renderNodeCanvas();
+      nodeNote("Lapisan "+(li+1)+" dihapus.");
+    });
+    row.appendChild(del);
+    row.addEventListener("click",function(){nodeEd.selLayer=li;nodeEd.selPath=-1;nodeEd.selPt=-1;renderNodeLayers();renderNodeCanvas();});
+    box.appendChild(row);
+  });
+}
+$("nodeCanvas").addEventListener("pointerdown",function(e){
+  if(!nodeEd)return;
+  var t=e.target;
+  if(t.classList&&t.classList.contains("nodept")){
+    var li=+t.getAttribute("data-layer"),pi=+t.getAttribute("data-path"),pti=+t.getAttribute("data-pt");
+    nodeEd.selLayer=li;nodeEd.selPath=pi;nodeEd.selPt=pti;
+    nodeEd.drag={el:t,li:li,pi:pi,pti:pti};
+    try{t.setPointerCapture(e.pointerId);}catch(err){}
+    var circles=$("nodeCanvas").querySelectorAll(".nodept");
+    circles.forEach(function(c){c.classList.toggle("sel",c===t);});
+    renderNodeLayers();
+    e.preventDefault();
+  }
+});
+$("nodeCanvas").addEventListener("pointermove",function(e){
+  if(!nodeEd||!nodeEd.drag)return;
+  var pt=nodeSvgPoint(e);if(!pt)return;
+  var d=nodeEd.drag;
+  var loop=nodeEd.doc.layers[d.li].paths[d.pi];
+  if(!loop)return;
+  loop[d.pti]=[Math.max(0,Math.min(nodeEd.doc.w,pt.x)),Math.max(0,Math.min(nodeEd.doc.h,pt.y))];
+  d.el.setAttribute("cx",trR1(pt.x));d.el.setAttribute("cy",trR1(pt.y));
+  nodeRefreshLayerEls(d.li);
+});
+$("nodeCanvas").addEventListener("pointerup",function(){
+  if(!nodeEd||!nodeEd.drag)return;
+  nodeEd.drag=null;
+  nodeNote("Titik dipindah — tekan Terapkan untuk menyimpan ke kartu.");
+});
+$("nodeCanvas").addEventListener("click",function(e){
+  if(!nodeEd||nodeEd.drag)return;
+  var t=e.target;
+  if(t.classList&&t.classList.contains("nodepath")){
+    var li=+t.getAttribute("data-layer"),pi=+t.getAttribute("data-path");
+    var pt=nodeSvgPoint(e);if(!pt)return;
+    var loop=nodeEd.doc.layers[li].paths[pi];
+    if(!loop)return;
+    var best=-1,bd=Infinity,bx=0,by=0;
+    for(var i=0;i<loop.length;i++){
+      var a=loop[i],b=loop[(i+1)%loop.length];
+      var dx=b[0]-a[0],dy=b[1]-a[1],len2=dx*dx+dy*dy;
+      var tt=len2?((pt.x-a[0])*dx+(pt.y-a[1])*dy)/len2:0;tt=Math.max(0,Math.min(1,tt));
+      var qx=a[0]+tt*dx,qy=a[1]+tt*dy;
+      var dd=Math.hypot(pt.x-qx,pt.y-qy);
+      if(dd<bd){bd=dd;best=i;bx=qx;by=qy;}
+    }
+    if(best<0)return;
+    loop.splice(best+1,0,[bx,by]);
+    nodeEd.selLayer=li;nodeEd.selPath=pi;nodeEd.selPt=best+1;
+    renderNodeCanvas();renderNodeLayers();
+    nodeNote("Titik ditambah di path "+(pi+1)+" lapisan "+(li+1)+" — tekan Terapkan untuk menyimpan.");
+  }else if(t.tagName&&t.tagName.toLowerCase()==="svg"){
+    nodeEd.selPath=-1;nodeEd.selPt=-1;renderNodeCanvas();
+  }
+});
+$("nodeSmooth").addEventListener("input",function(){
+  if(!nodeEd)return;
+  nodeEd.smooth=parseInt(this.value,10)/100;
+  $("nodeSmoothVal").textContent=this.value;
+  renderNodeCanvas();
+});
+$("nodeSimplify").addEventListener("click",function(){
+  if(!nodeEd)return;
+  var before=trCountAnchors(nodeEd.doc);
+  nodeEd.doc.layers.forEach(function(L){
+    L.paths=L.paths.map(function(p){return trDpSimplifyLoop(p,2);}).filter(function(p){return p.length>=3;});
+  });
+  nodeEd.doc.layers=nodeEd.doc.layers.filter(function(L){return L.paths.length>0;});
+  if(!nodeEd.doc.layers.length){nodeNote("Sederhanakan menghapus semua path — tidak ada yang bisa disederhanakan lagi.");return;}
+  if(nodeEd.selLayer>=nodeEd.doc.layers.length)nodeEd.selLayer=nodeEd.doc.layers.length-1;
+  nodeEd.selPath=-1;nodeEd.selPt=-1;
+  var after=trCountAnchors(nodeEd.doc);
+  renderNodeCanvas();renderNodeLayers();
+  nodeNote("Disederhanakan: titik "+before+" → "+after+".");
+});
+$("nodeDelPt").addEventListener("click",function(){
+  if(!nodeEd||nodeEd.selPath<0||nodeEd.selPt<0){nodeNote("Pilih dulu sebuah titik (klik garis, lalu klik titiknya).");return;}
+  var L=nodeEd.doc.layers[nodeEd.selLayer];if(!L)return;
+  var loop=L.paths[nodeEd.selPath];if(!loop)return;
+  if(loop.length<=3){nodeNote("Minimal 3 titik per path — titik ini tidak bisa dihapus.");return;}
+  loop.splice(nodeEd.selPt,1);
+  nodeEd.selPt=-1;renderNodeCanvas();
+  nodeNote("Titik dihapus — tekan Terapkan untuk menyimpan.");
+});
+$("nodeDelPath").addEventListener("click",function(){
+  if(!nodeEd||nodeEd.selPath<0){nodeNote("Pilih dulu sebuah path (klik garisnya).");return;}
+  var L=nodeEd.doc.layers[nodeEd.selLayer];if(!L)return;
+  L.paths.splice(nodeEd.selPath,1);
+  if(!L.paths.length&&nodeEd.doc.layers.length>1){
+    nodeEd.doc.layers.splice(nodeEd.selLayer,1);
+    if(nodeEd.selLayer>=nodeEd.doc.layers.length)nodeEd.selLayer=nodeEd.doc.layers.length-1;
+  }
+  nodeEd.selPath=-1;nodeEd.selPt=-1;
+  renderNodeCanvas();renderNodeLayers();
+  nodeNote("Path dihapus — tekan Terapkan untuk menyimpan.");
+});
+$("nodeApply").addEventListener("click",function(){
+  if(!nodeEd)return;
+  var it=nodeEd.item,doc=nodeEd.doc;
+  doc.smooth=nodeEd.smooth;
+  it.traceDoc=doc;
+  it.svg=traceDocToSvg(doc,it.w,it.h,nodeEd.smooth);
+  var cols=[];doc.layers.forEach(function(L){if(L.visible&&cols.indexOf(L.color)<0)cols.push(L.color);});
+  if(cols.length)it.colors=cols;
+  delete it._stockInfo;
+  closeNodeModal();
+  drawCards();
+  setStatus("Edit node diterapkan ke "+it.base+" — "+trCountAnchors(doc)+" anchor, berlaku ke SVG, EPS 10, PNG, ZIP, dan cek kelayakan.");
+});
+$("nodeCancel").addEventListener("click",function(){closeNodeModal();});
+$("nodeModal").addEventListener("click",function(e){if(e.target===$("nodeModal"))closeNodeModal();});
+
 /* ---------- Preset & Riwayat ---------- */
 function snapshotSettings(){
-  return {mode:state.mode,batch:$("batchName").value,prompts:$("promptList").value,per:$("perType").value,size:$("sizeSel").value,pal:palSel.value,customPal:state.customPal,customPalColors:customPaletteColors(),bg:state.transparent,style:state.style,customStyle:$("customStyle").value,complexity:state.complexity,png:$("pngSizeSel").value,types:Array.from(state.selected),iconStyle:state.iconStyle,iconWeight:state.iconWeight,iconCorner:state.iconCorner,iconColor:state.iconColor,iconBg:state.iconBg,iconVar:$("iconVar").value,iconSelected:Array.from(state.iconSelected),iconPrompts:$("iconPromptList").value};
+  return {mode:state.mode,batch:$("batchName").value,prompts:$("promptList").value,per:$("perType").value,size:$("sizeSel").value,pal:palSel.value,customPal:state.customPal,customPalColors:customPaletteColors(),bg:state.transparent,style:state.style,customStyle:$("customStyle").value,complexity:state.complexity,png:$("pngSizeSel").value,types:Array.from(state.selected),iconStyle:state.iconStyle,iconWeight:state.iconWeight,iconCorner:state.iconCorner,iconColor:state.iconColor,iconBg:state.iconBg,iconVar:$("iconVar").value,iconSelected:Array.from(state.iconSelected),iconPrompts:$("iconPromptList").value,traceNumColors:state.traceNumColors,traceMono:state.traceMono,traceThreshold:state.traceThreshold,traceInk:state.traceInk,traceRemoveBg:state.traceRemoveBg,traceTol:state.traceTol,traceSmooth:state.traceSmooth,traceTurd:state.traceTurd,traceSplit:state.traceSplit};
 }
 function applySnapshot(s){
   if(!s)return;
@@ -4520,6 +5313,16 @@ function applySnapshot(s){
   if(s.iconVar){$("iconVar").value=s.iconVar;$("iconVarVal").textContent=s.iconVar;}
   if(s.iconSelected)state.iconSelected=new Set(s.iconSelected);
   if(typeof s.iconPrompts==="string")$("iconPromptList").value=s.iconPrompts;
+  if(typeof s.traceNumColors==="number"){state.traceNumColors=s.traceNumColors;$("traceNumColors").value=s.traceNumColors;$("traceNumColorsVal").textContent=s.traceNumColors;}
+  if(typeof s.traceMono==="boolean"){state.traceMono=s.traceMono;setSeg("traceColorModeSeg",s.traceMono?"mono":"color");}
+  if(typeof s.traceThreshold==="number"){state.traceThreshold=s.traceThreshold;$("traceThreshold").value=s.traceThreshold;$("traceThresholdVal").textContent=s.traceThreshold;}
+  if(typeof s.traceInk==="string"){state.traceInk=s.traceInk;$("traceInk").value=s.traceInk;}
+  if(typeof s.traceRemoveBg==="boolean"){state.traceRemoveBg=s.traceRemoveBg;$("traceRemoveBg").checked=s.traceRemoveBg;}
+  if(typeof s.traceTol==="number"){state.traceTol=s.traceTol;$("traceTol").value=s.traceTol;$("traceTolVal").textContent=String(s.traceTol).replace(".",",");}
+  if(typeof s.traceSmooth==="number"){state.traceSmooth=s.traceSmooth;$("traceSmooth").value=Math.round(s.traceSmooth*100);$("traceSmoothVal").textContent=Math.round(s.traceSmooth*100);}
+  if(typeof s.traceTurd==="number"){state.traceTurd=s.traceTurd;$("traceTurd").value=String(s.traceTurd);}
+  if(typeof s.traceSplit==="boolean"){state.traceSplit=s.traceSplit;$("traceSplit").checked=s.traceSplit;}
+  syncTraceMonoWrap();
   var targetMode=s.mode||"cepat";
   $("modeSeg").querySelectorAll("button").forEach(function(x){if(x.dataset.v===targetMode)x.click();});
   updateStyleNote();updateTotal();renderCatalog();updateIconComboInfo();
@@ -4717,6 +5520,5 @@ if("serviceWorker" in navigator){try{navigator.serviceWorker.register("sw.js").c
   document.addEventListener("touchstart",function(e){var el=tipEl(e.target);if(el)showTip(el);},{passive:true});
 })();
 
-</script>
-</body>
+</script>  </body>
 </html>
