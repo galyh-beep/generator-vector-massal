@@ -652,6 +652,20 @@ function realPalettes(){return PALETTES.filter(function(p){return p.colors})}
 /* ---------- Helpers ---------- */
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
 var TRANSPARENT_BG=false;
+/* ---------- Pengayaan prosedural v17 (port langkah 3) ----------
+   Helper gradasi/kilau untuk generator prosedural. vGrad/rGrad
+   mengumpulkan definisi ke __gradDefs yang disuntik genPromptSVG ke
+   <defs> tiap SVG; id unik global (counter tak pernah di-reset) agar
+   tak bentrok antar kartu galeri. EPS 10 meratakan gradasi (radial ->
+   pita, linear -> warna tengah) jadi hanya catatan, bukan penolakan. */
+var __gradSeq=0,__gradDefs="";
+function vGrad(c1,c2){var id="vg"+(++__gradSeq);__gradDefs+='<linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="'+c1+'"/><stop offset="100%" stop-color="'+c2+'"/></linearGradient>';return "url(#"+id+")";}
+function rGrad(c1,c2){var id="rg"+(++__gradSeq);__gradDefs+='<radialGradient id="'+id+'" cx="0.5" cy="0.42" r="0.68"><stop offset="0%" stop-color="'+c1+'"/><stop offset="100%" stop-color="'+c2+'"/></radialGradient>';return "url(#"+id+")";}
+function hl(x,y,rx,ry,op){return '<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="#ffffff" opacity="'+(op||0.45)+'"/>';}
+function eyeHi(x,y,rr){return '<circle cx="'+x+'" cy="'+y+'" r="'+(rr||4)+'" fill="#ffffff" opacity="0.9"/>';}
+function blush(x1,y1,x2,y2,rr){return '<circle cx="'+x1+'" cy="'+y1+'" r="'+rr+'" fill="#ff9db1" opacity="0.38"/><circle cx="'+x2+'" cy="'+y2+'" r="'+rr+'" fill="#ff9db1" opacity="0.38"/>';}
+function grassStr(r,w,cy,u,c0,c1,c2){var s="";for(var g=0;g<8;g++){var gx=r.n(w*0.08,w*0.92);s+='<path d="M'+gx.toFixed(0)+','+(cy+u*0.32).toFixed(0)+' Q'+gx.toFixed(0)+','+(cy+u*0.25).toFixed(0)+' '+(gx+u*0.012).toFixed(0)+','+(cy+u*0.21).toFixed(0)+'" stroke="'+c0+'" stroke-width="'+(u*0.008)+'" fill="none" stroke-linecap="round" opacity="0.8"/>';}s+='<circle cx="'+(w*0.14)+'" cy="'+(cy+u*0.28)+'" r="'+(u*0.02)+'" fill="'+c1+'"/><circle cx="'+(w*0.14)+'" cy="'+(cy+u*0.28)+'" r="'+(u*0.008)+'" fill="'+c2+'"/><circle cx="'+(w*0.86)+'" cy="'+(cy+u*0.27)+'" r="'+(u*0.024)+'" fill="'+c2+'"/><circle cx="'+(w*0.86)+'" cy="'+(cy+u*0.27)+'" r="'+(u*0.01)+'" fill="'+c1+'"/>';return s;}
+function seaweedStr(r,w,h,u,c0){var s="";for(var lw=0;lw<3;lw++){var lx=w*(0.12+lw*0.36),lh=h*(0.5+((lw%2)*0.06));s+='<path d="M'+lx.toFixed(0)+','+h+' Q'+(lx+u*0.03).toFixed(0)+','+(h-lh*0.5).toFixed(0)+' '+(lx-u*0.02).toFixed(0)+','+(h-lh).toFixed(0)+'" stroke="'+c0+'" stroke-width="'+(u*0.014)+'" fill="none" stroke-linecap="round" opacity="0.85"/>';}for(var lr=0;lr<3;lr++){var rx2=w*(0.25+lr*0.25);s+='<polygon points="'+rx2.toFixed(0)+',0 '+(rx2+u*0.09).toFixed(0)+',0 '+(rx2+u*0.2).toFixed(0)+','+h+' '+(rx2+u*0.08).toFixed(0)+','+h+'" fill="#ffffff" opacity="0.07"/>';}return s;}
 function svgDoc(w,h,uid,defs,body,bg){
   return '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'
     +(defs?'<defs>'+defs+'</defs>':'')+((bg&&!TRANSPARENT_BG)?'<rect width="'+w+'" height="'+h+'" fill="'+bg+'"/>':'')+body+'</svg>';
@@ -1101,7 +1115,7 @@ function parsePrompt(line){
 function settingOverlay(spec,r,w,h,pal){
   if(!spec||!spec.setting)return "";
   var u=Math.min(w,h),cx=w/2,cy=h/2,c0=pal[0],c1=pal[1%pal.length],c2=pal[2%pal.length],cL=pal[pal.length-1],s="";
-  if(spec.setting==="sakura"){for(var k=0;k<14;k++)s+='<ellipse cx="'+r.n(w*0.05,w*0.95).toFixed(0)+'" cy="'+r.n(h*0.1,h*0.9).toFixed(0)+'" rx="'+(u*0.016)+'" ry="'+(u*0.009)+'" fill="'+c1+'" opacity="0.8" transform="rotate('+r.i(0,180)+' 0 0)"/>';}
+  if(spec.setting==="sakura"){for(var k=0;k<14;k++){var px=r.n(w*0.05,w*0.95),py=r.n(h*0.1,h*0.9);s+='<ellipse cx="'+px.toFixed(0)+'" cy="'+py.toFixed(0)+'" rx="'+(u*0.016)+'" ry="'+(u*0.009)+'" fill="'+c1+'" opacity="0.8" transform="rotate('+r.i(0,180)+' '+px.toFixed(0)+' '+py.toFixed(0)+')"/>';}}
   else if(spec.setting==="pantai"||spec.setting==="laut"){s='<path d="'+wavePath(r,w,h*0.82,h*0.025,w*0.3)+' L'+w+','+h+' L0,'+h+' Z" fill="'+c0+'" opacity="0.55"/>';}
   else if(spec.setting==="hutan"){[[0.1,0.9,0.9],[0.88,0.92,1.1]].forEach(function(tp){s+='<g transform="translate('+(w*tp[0]).toFixed(0)+' '+(h*tp[1]).toFixed(0)+') scale('+tp[2]+')"><polygon points="0,-110 -32,-48 32,-48" fill="'+c0+'"/><polygon points="0,-84 -28,-30 28,-30" fill="'+c0+'"/></g>';});}
   else if(spec.setting==="taman"){[[0.14,0.86],[0.86,0.88],[0.5,0.93]].forEach(function(fp){s+='<circle cx="'+(w*fp[0]).toFixed(0)+'" cy="'+(h*fp[1]).toFixed(0)+'" r="'+(u*0.02)+'" fill="'+c1+'"/><circle cx="'+(w*fp[0]).toFixed(0)+'" cy="'+(h*fp[1]).toFixed(0)+'" r="'+(u*0.009)+'" fill="'+c2+'"/>';});}
@@ -1114,12 +1128,15 @@ function settingOverlay(spec,r,w,h,pal){
   else if(spec.setting==="gurun"){s='<path d="M0,'+(h*0.9)+' Q'+(w*0.5)+','+(h*0.72)+' '+w+','+(h*0.88)+' L'+w+','+h+' L0,'+h+' Z" fill="'+c2+'" opacity="0.6"/>';}
   return s;
 }
-function timeOverlay(spec,r,w,h,pal){
+function timeOverlay(spec,r,w,h,pal,noBackdrop){
   if(!spec||(!spec.time&&!spec.mood))return "";
   var u=Math.min(w,h),c2=pal[2%pal.length],cL=pal[pal.length-1],s="";
-  if(spec.time==="malam"){for(var k=0;k<12;k++)s+='<circle cx="'+r.n(w*0.05,w*0.95).toFixed(0)+'" cy="'+r.n(h*0.04,h*0.45).toFixed(0)+'" r="'+r.n(2,5).toFixed(1)+'" fill="'+cL+'"/>';s+='<circle cx="'+(w*0.84)+'" cy="'+(h*0.13)+'" r="'+(u*0.045)+'" fill="'+c2+'" opacity="0.9"/>';}
-  else if(spec.time==="pagi"||spec.time==="siang"||spec.time==="cerah"){s+='<circle cx="'+(w*0.16)+'" cy="'+(h*0.13)+'" r="'+(u*0.05)+'" fill="'+c2+'" opacity="0.9"/>';}
-  else if(spec.time==="senja"||spec.time==="sore"){s+='<circle cx="'+(w*0.5)+'" cy="'+(h*0.24)+'" r="'+(u*0.07)+'" fill="'+pal[1%pal.length]+'" opacity="0.9"/>';}
+  /* Bila subjeknya sendiri matahari/bulan, jangan tambah benda langit kedua — subjek sudah menggambarnya. */
+  var subjId=spec.subj?spec.subj.id:"";
+  var isCelestial=(subjId==="matahari"||subjId==="bulan"||subjId==="bulan2");
+  if(spec.time==="malam"){for(var k=0;k<12;k++)s+='<circle cx="'+r.n(w*0.05,w*0.95).toFixed(0)+'" cy="'+r.n(h*0.04,h*0.45).toFixed(0)+'" r="'+r.n(2,5).toFixed(1)+'" fill="'+cL+'"/>';if(noBackdrop&&!isCelestial)s+='<circle cx="'+(w*0.84)+'" cy="'+(h*0.13)+'" r="'+(u*0.045)+'" fill="'+c2+'" opacity="0.9"/>';}
+  else if(spec.time==="pagi"||spec.time==="siang"||spec.time==="cerah"){if(noBackdrop&&!isCelestial)s+='<circle cx="'+(w*0.16)+'" cy="'+(h*0.13)+'" r="'+(u*0.05)+'" fill="'+c2+'" opacity="0.9"/>';}
+  else if(spec.time==="senja"||spec.time==="sore"){if(noBackdrop&&!isCelestial)s+='<circle cx="'+(w*0.5)+'" cy="'+(h*0.24)+'" r="'+(u*0.07)+'" fill="'+pal[1%pal.length]+'" opacity="0.9"/>';}
   else if(spec.time==="hujan"){for(var d=0;d<14;d++){var hx=r.n(w*0.05,w*0.95),hy=r.n(h*0.05,h*0.6);s+='<path d="M'+hx.toFixed(0)+','+hy.toFixed(0)+' l-8,22" stroke="'+cL+'" stroke-width="3" opacity="0.55" stroke-linecap="round"/>';}}
   if(spec.mood==="romantis"){s+='<path d="M'+(w*0.14)+','+(h*0.2)+' c-14,-12 -30,2 -16,16 l16,12 l16,-12 c14,-14 -2,-28 -16,-16z" fill="'+pal[1%pal.length]+'" opacity="0.85" transform="scale(0.8)"/>';}
   return s;
@@ -1627,23 +1644,24 @@ function drawQuad(r,w,h,pal,eff,o){
   else B+='<path d="M'+(cx-u*0.19)+','+(cy+u*0.02)+' Q'+(cx-u*0.33)+','+(cy-u*0.02)+' '+(cx-u*0.3)+','+(cy-u*0.14)+'" fill="none" stroke="'+c0+'" stroke-width="'+(u*0.035)+'" stroke-linecap="round"/>';
   var lx=[-0.13,-0.05,0.07,0.15];
   for(var li=0;li<4;li++){B+='<rect x="'+(cx+u*lx[li]-u*0.022)+'" y="'+legY+'" width="'+(u*0.045)+'" height="'+legH+'" fill="'+c0+'"'+st+'/>';}
-  B+='<ellipse cx="'+cx+'" cy="'+(cy+u*0.02)+'" rx="'+(u*0.2)+'" ry="'+(u*0.13)+'" fill="'+c0+'"'+st+op+'/>';
+  B+='<ellipse cx="'+cx+'" cy="'+(cy+u*0.02)+'" rx="'+(u*0.2)+'" ry="'+(u*0.13)+'" fill="'+rGrad(c0,shade(c0,-30))+'"'+st+op+'/>';
   if(o.wool){for(var wq=0;wq<7;wq++)B+='<circle cx="'+(cx+u*(-0.14+wq*0.045))+'" cy="'+(cy-u*0.02+((wq%2)?u*0.03:-u*0.02))+'" r="'+(u*0.045)+'" fill="'+cL+'"'+st+'/>';}
   if(o.spikes){for(var sq=0;sq<5;sq++){var sx=cx-u*0.14+sq*u*0.07;B+='<polygon points="'+sx+','+(cy-u*0.1)+' '+(sx-u*0.03)+','+(cy-u*0.02)+' '+(sx+u*0.03)+','+(cy-u*0.02)+'" fill="'+c2+'"'+st+'/>';}}
   if(o.stripes){for(var tq=0;tq<4;tq++){var bxq=cx-u*0.12+tq*u*0.07;B+='<path d="M'+bxq+','+(cy-u*0.09)+' Q'+(bxq+u*0.02)+','+cy+' '+bxq+','+(cy+u*0.1)+'" fill="none" stroke="'+c2+'" stroke-width="'+(u*0.02)+'" opacity="0.85"/>';}}
   if(o.spots){[[-0.1,-0.03,0.035],[0.02,0.05,0.028],[0.1,-0.05,0.03],[-0.02,-0.07,0.022]].forEach(function(pp){B+='<circle cx="'+(cx+u*pp[0])+'" cy="'+(cy+u*pp[1])+'" r="'+(u*pp[2])+'" fill="'+c2+'" opacity="0.85"/>';});}
   var hx=cx+u*0.2,hy=cy-u*0.08;
   if(o.mane)B+='<circle cx="'+hx+'" cy="'+hy+'" r="'+(u*0.15)+'" fill="'+(o.maneCol||c1)+'"'+st+'/>';
-  B+='<circle cx="'+hx+'" cy="'+hy+'" r="'+(u*0.1)+'" fill="'+c0+'"'+st+op+'/>';
+  B+='<circle cx="'+hx+'" cy="'+hy+'" r="'+(u*0.1)+'" fill="'+rGrad(c0,shade(c0,-30))+'"'+st+op+'/>';
   if(o.longEars){B+='<ellipse cx="'+(hx-u*0.06)+'" cy="'+(hy-u*0.14)+'" rx="'+(u*0.028)+'" ry="'+(u*0.07)+'" fill="'+c0+'"'+st+' transform="rotate(-12 '+(hx-u*0.06)+' '+(hy-u*0.14)+')"/><ellipse cx="'+(hx+u*0.05)+'" cy="'+(hy-u*0.14)+'" rx="'+(u*0.028)+'" ry="'+(u*0.07)+'" fill="'+c0+'"'+st+' transform="rotate(12 '+(hx+u*0.05)+' '+(hy-u*0.14)+')"/>';}
   else if(o.earRound){B+='<circle cx="'+(hx-u*0.07)+'" cy="'+(hy-u*0.08)+'" r="'+(u*0.04)+'" fill="'+c0+'"'+st+'/><circle cx="'+(hx+u*0.07)+'" cy="'+(hy-u*0.08)+'" r="'+(u*0.04)+'" fill="'+c0+'"'+st+'/>';}
   else{B+='<polygon points="'+(hx-u*0.09)+','+(hy-u*0.05)+' '+(hx-u*0.08)+','+(hy-u*0.14)+' '+(hx-u*0.02)+','+(hy-u*0.08)+'" fill="'+c0+'"'+st+'/><polygon points="'+(hx+u*0.09)+','+(hy-u*0.05)+' '+(hx+u*0.08)+','+(hy-u*0.14)+' '+(hx+u*0.02)+','+(hy-u*0.08)+'" fill="'+c0+'"'+st+'/>';}
   if(o.antlers){B+='<path d="M'+(hx-u*0.05)+','+(hy-u*0.09)+' L'+(hx-u*0.1)+','+(hy-u*0.22)+' M'+(hx-u*0.08)+','+(hy-u*0.17)+' L'+(hx-u*0.14)+','+(hy-u*0.19)+' M'+(hx+u*0.05)+','+(hy-u*0.09)+' L'+(hx+u*0.1)+','+(hy-u*0.22)+' M'+(hx+u*0.08)+','+(hy-u*0.17)+' L'+(hx+u*0.14)+','+(hy-u*0.19)+'" fill="none" stroke="'+(eff.stroke||c2)+'" stroke-width="'+(u*0.012)+'" stroke-linecap="round"/>';}
   if(o.horns){B+='<polygon points="'+(hx-u*0.06)+','+(hy-u*0.08)+' '+(hx-u*0.04)+','+(hy-u*0.16)+' '+(hx-u*0.01)+','+(hy-u*0.08)+'" fill="'+cL+'"'+st+'/><polygon points="'+(hx+u*0.06)+','+(hy-u*0.08)+' '+(hx+u*0.04)+','+(hy-u*0.16)+' '+(hx+u*0.01)+','+(hy-u*0.08)+'" fill="'+cL+'"'+st+'/>';}
   if(o.patches){B+='<ellipse cx="'+(hx-u*0.04)+'" cy="'+(hy-u*0.02)+'" rx="'+(u*0.028)+'" ry="'+(u*0.038)+'" fill="#161616" transform="rotate(-18 '+(hx-u*0.04)+' '+(hy-u*0.02)+')"/><ellipse cx="'+(hx+u*0.045)+'" cy="'+(hy-u*0.02)+'" rx="'+(u*0.028)+'" ry="'+(u*0.038)+'" fill="#161616" transform="rotate(18 '+(hx+u*0.045)+' '+(hy-u*0.02)+')"/>';}
-  B+='<circle cx="'+(hx-u*0.038)+'" cy="'+(hy-u*0.02)+'" r="'+(u*0.012)+'" fill="'+(o.patches?cL:"#161616")+'"/><circle cx="'+(hx+u*0.045)+'" cy="'+(hy-u*0.02)+'" r="'+(u*0.012)+'" fill="'+(o.patches?cL:"#161616")+'"/>';
+  B+='<circle cx="'+(hx-u*0.038)+'" cy="'+(hy-u*0.02)+'" r="'+(u*0.012)+'" fill="'+(o.patches?cL:"#161616")+'"/><circle cx="'+(hx+u*0.045)+'" cy="'+(hy-u*0.02)+'" r="'+(u*0.012)+'" fill="'+(o.patches?cL:"#161616")+'"/>'+eyeHi(hx-u*0.034,hy-u*0.024,u*0.004)+eyeHi(hx+u*0.049,hy-u*0.024,u*0.004)+blush(hx-u*0.075,hy+u*0.02,hx+u*0.085,hy+u*0.02,u*0.016);
   if(o.snout){B+='<ellipse cx="'+(hx+u*0.05)+'" cy="'+(hy+u*0.035)+'" rx="'+(u*0.05)+'" ry="'+(u*0.032)+'" fill="'+c1+'"'+st+'/><ellipse cx="'+(hx+u*0.06)+'" cy="'+(hy+u*0.02)+'" rx="'+(u*0.02)+'" ry="'+(u*0.013)+'" fill="#161616"/>';}
   else{B+='<ellipse cx="'+(hx+u*0.04)+'" cy="'+(hy+u*0.04)+'" rx="'+(u*0.028)+'" ry="'+(u*0.018)+'" fill="'+c1+'"/>';}
+  if(!eff.minimal&&!TRANSPARENT_BG)B+=grassStr(r,w,cy,u,c0,c1,c2);
   return B;
 }
 function drawGiraffe(r,w,h,pal,eff){
@@ -1657,17 +1675,18 @@ function drawGiraffe(r,w,h,pal,eff){
   B+='<circle cx="'+(cx-u*0.28)+'" cy="'+(cy-u*0.13)+'" r="'+(u*0.035)+'" fill="'+c2+'"/>';
   var lx=[-0.13,-0.05,0.07,0.15];
   for(var li=0;li<4;li++){B+='<rect x="'+(cx+u*lx[li]-u*0.02)+'" y="'+(cy+u*0.08)+'" width="'+(u*0.04)+'" height="'+(u*0.22)+'" fill="'+c0+'"'+st+'/>';}
-  B+='<ellipse cx="'+cx+'" cy="'+(cy+u*0.02)+'" rx="'+(u*0.2)+'" ry="'+(u*0.12)+'" fill="'+c0+'"'+st+op+'/>';
+  B+='<ellipse cx="'+cx+'" cy="'+(cy+u*0.02)+'" rx="'+(u*0.2)+'" ry="'+(u*0.12)+'" fill="'+rGrad(c0,shade(c0,-30))+'"'+st+op+'/>';
   [[-0.1,-0.02,0.03],[0.02,0.05,0.026],[0.11,-0.04,0.028],[-0.03,-0.07,0.02],[0.07,0.0,0.02]].forEach(function(pp){B+='<circle cx="'+(cx+u*pp[0])+'" cy="'+(cy+u*pp[1])+'" r="'+(u*pp[2])+'" fill="'+c2+'" opacity="0.9"/>';});
   B+='<path d="M'+(cx+u*0.12)+','+(cy-u*0.04)+' L'+(cx+u*0.2)+','+(cy-u*0.3)+' L'+(cx+u*0.28)+','+(cy-u*0.28)+' L'+(cx+u*0.22)+','+(cy+u*0.02)+' Z" fill="'+c0+'"'+st+op+'/>';
   B+='<ellipse cx="'+(cx+u*0.24)+'" cy="'+(cy-u*0.3)+'" rx="'+(u*0.085)+'" ry="'+(u*0.06)+'" fill="'+c0+'"'+st+op+' transform="rotate(-18 '+(cx+u*0.24)+' '+(cy-u*0.3)+')"/>';
   B+='<ellipse cx="'+(cx+u*0.3)+'" cy="'+(cy-u*0.29)+'" rx="'+(u*0.035)+'" ry="'+(u*0.02)+'" fill="'+cL+'" transform="rotate(-18 '+(cx+u*0.3)+' '+(cy-u*0.29)+')"/>';
-  B+='<circle cx="'+(cx+u*0.27)+'" cy="'+(cy-u*0.33)+'" r="'+(u*0.012)+'" fill="#161616"/>';
+  B+='<circle cx="'+(cx+u*0.27)+'" cy="'+(cy-u*0.33)+'" r="'+(u*0.012)+'" fill="#161616"/>'+eyeHi(cx+u*0.274,cy-u*0.334,u*0.004);
   B+='<ellipse cx="'+(cx+u*0.17)+'" cy="'+(cy-u*0.36)+'" rx="'+(u*0.03)+'" ry="'+(u*0.018)+'" fill="'+c0+'"'+st+' transform="rotate(-30 '+(cx+u*0.17)+' '+(cy-u*0.36)+')"/>';
   B+='<path d="M'+(cx+u*0.2)+','+(cy-u*0.38)+' L'+(cx+u*0.19)+','+(cy-u*0.44)+'" stroke="'+c2+'" stroke-width="'+(u*0.012)+'" stroke-linecap="round"/>';
   B+='<circle cx="'+(cx+u*0.2)+'" cy="'+(cy-u*0.45)+'" r="'+(u*0.016)+'" fill="'+c2+'"/>';
   B+='<path d="M'+(cx+u*0.26)+','+(cy-u*0.36)+' L'+(cx+u*0.25)+','+(cy-u*0.42)+'" stroke="'+c2+'" stroke-width="'+(u*0.012)+'" stroke-linecap="round"/>';
   B+='<circle cx="'+(cx+u*0.26)+'" cy="'+(cy-u*0.43)+'" r="'+(u*0.016)+'" fill="'+c2+'"/>';
+  if(!eff.minimal&&!TRANSPARENT_BG)B+=grassStr(r,w,cy,u,c0,c1,c2);
   return B;
 }
 function drawBird2(r,w,h,pal,eff,o){
@@ -1678,7 +1697,7 @@ function drawBird2(r,w,h,pal,eff,o){
   var op=eff.soft?' opacity="0.82"':'';
   var bodyCol=o.tuxedo?"#20242a":c0;
   var B='<ellipse cx="'+cx+'" cy="'+(cy+u*0.3)+'" rx="'+(u*0.3)+'" ry="'+(u*0.045)+'" fill="'+c0+'" opacity="0.25"/>';
-  B+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(u*0.17)+'" ry="'+(u*0.13)+'" fill="'+bodyCol+'"'+st+op+'/>';
+  B+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(u*0.17)+'" ry="'+(u*0.13)+'" fill="'+rGrad(bodyCol,shade(bodyCol,-30))+'"'+st+op+'/>';
   if(o.tuxedo)B+='<ellipse cx="'+cx+'" cy="'+(cy+u*0.03)+'" rx="'+(u*0.1)+'" ry="'+(u*0.09)+'" fill="'+cL+'"/>';
   B+='<ellipse cx="'+(cx-u*0.05)+'" cy="'+(cy+u*0.01)+'" rx="'+(u*0.09)+'" ry="'+(u*0.05)+'" fill="'+(o.tuxedo?"#20242a":c1)+'"'+st+' transform="rotate(-18 '+(cx-u*0.05)+' '+(cy+u*0.01)+')"/>';
   var hx=cx+u*0.13,hy=cy-u*0.1;
@@ -1687,8 +1706,8 @@ function drawBird2(r,w,h,pal,eff,o){
   if(o.flatBeak)B+='<ellipse cx="'+(hx+u*0.08)+'" cy="'+hy+'" rx="'+(u*0.045)+'" ry="'+(u*0.02)+'" fill="'+c2+'"'+st+'/>';
   else B+='<polygon points="'+(hx+u*0.06)+','+(hy-u*0.01)+' '+(hx+u*0.13)+','+hy+' '+(hx+u*0.06)+','+(hy+u*0.015)+'" fill="'+c2+'"'+st+'/>';
   if(o.comb){B+='<circle cx="'+hx+'" cy="'+(hy-u*0.07)+'" r="'+(u*0.025)+'" fill="'+c2+'"/><circle cx="'+(hx-u*0.03)+'" cy="'+(hy-u*0.06)+'" r="'+(u*0.02)+'" fill="'+c2+'"/><circle cx="'+(hx+u*0.03)+'" cy="'+(hy-u*0.06)+'" r="'+(u*0.02)+'" fill="'+c2+'"/>';}
-  if(o.owl){B+='<circle cx="'+(hx-u*0.025)+'" cy="'+(hy-u*0.01)+'" r="'+(u*0.028)+'" fill="'+cL+'"/><circle cx="'+(hx+u*0.03)+'" cy="'+(hy-u*0.01)+'" r="'+(u*0.028)+'" fill="'+cL+'"/><circle cx="'+(hx-u*0.025)+'" cy="'+(hy-u*0.01)+'" r="'+(u*0.012)+'" fill="#161616"/><circle cx="'+(hx+u*0.03)+'" cy="'+(hy-u*0.01)+'" r="'+(u*0.012)+'" fill="#161616"/>';}
-  else B+='<circle cx="'+(hx+u*0.02)+'" cy="'+(hy-u*0.015)+'" r="'+(u*0.011)+'" fill="'+cL+'"/>';
+  if(o.owl){B+='<circle cx="'+(hx-u*0.025)+'" cy="'+(hy-u*0.01)+'" r="'+(u*0.028)+'" fill="'+cL+'"/><circle cx="'+(hx+u*0.03)+'" cy="'+(hy-u*0.01)+'" r="'+(u*0.028)+'" fill="'+cL+'"/><circle cx="'+(hx-u*0.025)+'" cy="'+(hy-u*0.01)+'" r="'+(u*0.012)+'" fill="#161616"/><circle cx="'+(hx+u*0.03)+'" cy="'+(hy-u*0.01)+'" r="'+(u*0.012)+'" fill="#161616"/>'+eyeHi(hx-u*0.021,hy-u*0.014,u*0.004)+eyeHi(hx+u*0.034,hy-u*0.014,u*0.004);}
+  else B+='<circle cx="'+(hx+u*0.02)+'" cy="'+(hy-u*0.015)+'" r="'+(u*0.011)+'" fill="'+cL+'"/>'+eyeHi(hx+u*0.024,hy-u*0.019,u*0.004);
   B+='<path d="M'+(cx-u*0.04)+','+(cy+u*0.13)+' L'+(cx-u*0.04)+','+(cy+u*0.2)+' M'+(cx+u*0.04)+','+(cy+u*0.13)+' L'+(cx+u*0.04)+','+(cy+u*0.2)+'" stroke="'+(eff.stroke||c0)+'" stroke-width="'+(u*0.01)+'"/>';
   return B;
 }
@@ -1699,20 +1718,21 @@ function drawSea(r,w,h,pal,eff,o){
   var st=eff.stroke?' stroke="'+eff.stroke+'" stroke-width="'+sw.toFixed(1)+'" stroke-linejoin="round" stroke-linecap="round"':'';
   var op=eff.soft?' opacity="0.82"':'';
   var B="";
+  if(!eff.minimal&&!TRANSPARENT_BG)B+='<rect width="'+w+'" height="'+h+'" fill="'+vGrad(shade(c2,25),shade(c0,-10))+'"/>'+seaweedStr(r,w,h,u,c0);
   if(o.jelly){
-    B+='<path d="M'+(cx-u*0.16)+','+cy+' A'+(u*0.16)+' '+(u*0.16)+' 0 0 1 '+(cx+u*0.16)+','+cy+' Z" fill="'+c1+'"'+st+op+'/>';
+    B+='<path d="M'+(cx-u*0.16)+','+cy+' A'+(u*0.16)+' '+(u*0.16)+' 0 0 1 '+(cx+u*0.16)+','+cy+' Z" fill="'+rGrad(c1,shade(c1,-30))+'"'+st+op+'/>';
     for(var tj=0;tj<5;tj++){var tx=cx-u*0.12+tj*u*0.06;B+='<path d="M'+tx+','+cy+' Q'+(tx+u*0.02)+','+(cy+u*0.12)+' '+tx+','+(cy+u*0.2)+'" fill="none" stroke="'+c0+'" stroke-width="'+(u*0.012)+'" stroke-linecap="round"/>';}
     B+='<circle cx="'+(cx-u*0.05)+'" cy="'+(cy-u*0.06)+'" r="'+(u*0.015)+'" fill="'+cL+'"/><circle cx="'+(cx+u*0.05)+'" cy="'+(cy-u*0.04)+'" r="'+(u*0.012)+'" fill="'+cL+'"/>';
     return B;
   }
   if(o.octo){
-    B+='<path d="M'+(cx-u*0.17)+','+cy+' A'+(u*0.17)+' '+(u*0.17)+' 0 0 1 '+(cx+u*0.17)+','+cy+' Z" fill="'+c1+'"'+st+op+'/>';
+    B+='<path d="M'+(cx-u*0.17)+','+cy+' A'+(u*0.17)+' '+(u*0.17)+' 0 0 1 '+(cx+u*0.17)+','+cy+' Z" fill="'+rGrad(c1,shade(c1,-30))+'"'+st+op+'/>';
     for(var to=0;to<6;to++){var ox=cx-u*0.14+to*u*0.056;B+='<path d="M'+ox+','+cy+' Q'+(ox+u*0.03)+','+(cy+u*0.14)+' '+(ox-u*0.01)+','+(cy+u*0.22)+'" fill="none" stroke="'+c0+'" stroke-width="'+(u*0.022)+'" stroke-linecap="round"/>';}
     B+='<circle cx="'+(cx-u*0.05)+'" cy="'+(cy-u*0.07)+'" r="'+(u*0.014)+'" fill="'+cL+'"/><circle cx="'+(cx+u*0.05)+'" cy="'+(cy-u*0.07)+'" r="'+(u*0.014)+'" fill="'+cL+'"/>';
     return B;
   }
   if(o.turtle){
-    B+='<ellipse cx="'+cx+'" cy="'+(cy+u*0.02)+'" rx="'+(u*0.2)+'" ry="'+(u*0.12)+'" fill="'+c1+'"'+st+op+'/>';
+    B+='<ellipse cx="'+cx+'" cy="'+(cy+u*0.02)+'" rx="'+(u*0.2)+'" ry="'+(u*0.12)+'" fill="'+rGrad(c1,shade(c1,-30))+'"'+st+op+'/>';
     B+='<ellipse cx="'+cx+'" cy="'+(cy-u*0.02)+'" rx="'+(u*0.13)+'" ry="'+(u*0.08)+'" fill="'+c0+'"'+st+'/>';
     B+='<circle cx="'+(cx+u*0.21)+'" cy="'+(cy-u*0.04)+'" r="'+(u*0.06)+'" fill="'+c0+'"'+st+'/>';
     B+='<circle cx="'+(cx+u*0.23)+'" cy="'+(cy-u*0.06)+'" r="'+(u*0.01)+'" fill="'+cL+'"/>';
@@ -1732,13 +1752,13 @@ function drawSea(r,w,h,pal,eff,o){
     return B;
   }
   var bodyCol=o.shark?"#7d8a96":c0;
-  B+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(u*0.24)+'" ry="'+(u*0.115)+'" fill="'+bodyCol+'"'+st+op+'/>';
+  B+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(u*0.24)+'" ry="'+(u*0.115)+'" fill="'+rGrad(bodyCol,shade(bodyCol,-30))+'"'+st+op+'/>';
   if(o.whale){B+='<polygon points="'+(cx-u*0.22)+','+cy+' '+(cx-u*0.36)+','+(cy-u*0.1)+' '+(cx-u*0.3)+','+cy+' '+(cx-u*0.36)+','+(cy+u*0.1)+'" fill="'+bodyCol+'"'+st+'/>';}
   else if(o.dolphin){B+='<path d="M'+(cx+u*0.2)+','+cy+' Q'+(cx+u*0.34)+','+(cy-u*0.12)+' '+(cx+u*0.3)+','+(cy-u*0.02)+' Q'+(cx+u*0.3)+','+(cy+u*0.08)+' '+(cx+u*0.2)+','+(cy+u*0.05)+'" fill="'+bodyCol+'"'+st+'/>';}
   else{B+='<polygon points="'+(cx+u*0.22)+','+cy+' '+(cx+u*0.36)+','+(cy-u*0.11)+' '+(cx+u*0.36)+','+(cy+u*0.11)+'" fill="'+bodyCol+'"'+st+'/>';}
   B+='<polygon points="'+(cx-u*0.02)+','+(cy-u*0.1)+' '+(cx+u*0.04)+','+(cy-u*0.2)+' '+(cx+u*0.1)+','+(cy-u*0.09)+'" fill="'+(o.shark?"#5b6770":c1)+'"'+st+'/>';
   if(o.shark){B+='<path d="M'+(cx-u*0.1)+','+(cy-u*0.06)+' L'+(cx-u*0.02)+','+(cy-u*0.02)+' L'+(cx-u*0.1)+','+(cy+u*0.02)+'" fill="none" stroke="'+cL+'" stroke-width="'+(u*0.01)+'"/>';}
-  B+='<circle cx="'+(cx-u*0.17)+'" cy="'+(cy-u*0.02)+'" r="'+(u*0.016)+'" fill="'+cL+'"/>';
+  B+='<circle cx="'+(cx-u*0.17)+'" cy="'+(cy-u*0.02)+'" r="'+(u*0.016)+'" fill="'+cL+'"/>'+eyeHi(cx-u*0.166,cy-u*0.024,u*0.005);
   for(var bb=0;bb<5;bb++)B+='<circle cx="'+r.n(w*0.1,w*0.9).toFixed(0)+'" cy="'+r.n(h*0.15,h*0.55).toFixed(0)+'" r="'+r.n(u*0.008,u*0.02).toFixed(0)+'" fill="none" stroke="'+cL+'" stroke-width="3" opacity="0.6"/>';
   return B;
 }
@@ -1747,7 +1767,7 @@ function drawSnake(r,w,h,pal,eff){
   var B='<path d="M'+(w*0.1)+','+(cy+u*0.15)+' Q'+(w*0.3)+','+(cy-u*0.15)+' '+(w*0.5)+','+(cy+u*0.1)+' Q'+(w*0.7)+','+(cy+u*0.28)+' '+(w*0.82)+','+(cy-u*0.05)+'" fill="none" stroke="'+c0+'" stroke-width="'+(u*0.06)+'" stroke-linecap="round"/>';
   B+='<path d="M'+(w*0.1)+','+(cy+u*0.15)+' Q'+(w*0.3)+','+(cy-u*0.15)+' '+(w*0.5)+','+(cy+u*0.1)+'" fill="none" stroke="'+c1+'" stroke-width="'+(u*0.02)+'" stroke-linecap="round" stroke-dasharray="'+(u*0.04)+' '+(u*0.05)+'"/>';
   B+='<circle cx="'+(w*0.84)+'" cy="'+(cy-u*0.05)+'" r="'+(u*0.06)+'" fill="'+c0+'"/>';
-  B+='<circle cx="'+(w*0.86)+'" cy="'+(cy-u*0.07)+'" r="'+(u*0.011)+'" fill="'+cL+'"/>';
+  B+='<circle cx="'+(w*0.86)+'" cy="'+(cy-u*0.07)+'" r="'+(u*0.011)+'" fill="'+cL+'"/>'+eyeHi(w*0.86+u*0.004,cy-u*0.074,u*0.004);
   B+='<path d="M'+(w*0.89)+','+(cy-u*0.03)+' L'+(w*0.95)+','+(cy-u*0.01)+' M'+(w*0.89)+','+(cy-u*0.03)+' L'+(w*0.95)+','+(cy-u*0.06)+'" stroke="'+c1+'" stroke-width="'+(u*0.008)+'" stroke-linecap="round"/>';
   return B;
 }
@@ -1756,13 +1776,14 @@ function drawFrog(r,w,h,pal,eff){
   var sw=eff.thick?u*0.014:(eff.thin?u*0.004:u*0.008);
   var st=eff.stroke?' stroke="'+eff.stroke+'" stroke-width="'+sw.toFixed(1)+'" stroke-linejoin="round" stroke-linecap="round"':'';
   var B='<ellipse cx="'+cx+'" cy="'+(cy+u*0.3)+'" rx="'+(u*0.3)+'" ry="'+(u*0.045)+'" fill="'+c0+'" opacity="0.25"/>';
-  B+='<ellipse cx="'+cx+'" cy="'+(cy+u*0.05)+'" rx="'+(u*0.2)+'" ry="'+(u*0.15)+'" fill="'+c0+'"'+st+'/>';
+  B+='<ellipse cx="'+cx+'" cy="'+(cy+u*0.05)+'" rx="'+(u*0.2)+'" ry="'+(u*0.15)+'" fill="'+rGrad(c0,shade(c0,-30))+'"'+st+'/>';
   B+='<ellipse cx="'+cx+'" cy="'+(cy+u*0.09)+'" rx="'+(u*0.12)+'" ry="'+(u*0.08)+'" fill="'+cL+'" opacity="0.85"/>';
-  B+='<circle cx="'+(cx-u*0.09)+'" cy="'+(cy-u*0.12)+'" r="'+(u*0.06)+'" fill="'+c0+'"'+st+'/>';
-  B+='<circle cx="'+(cx+u*0.09)+'" cy="'+(cy-u*0.12)+'" r="'+(u*0.06)+'" fill="'+c0+'"'+st+'/>';
+  B+='<circle cx="'+(cx-u*0.09)+'" cy="'+(cy-u*0.12)+'" r="'+(u*0.06)+'" fill="'+rGrad(c0,shade(c0,-30))+'"'+st+'/>';
+  B+='<circle cx="'+(cx+u*0.09)+'" cy="'+(cy-u*0.12)+'" r="'+(u*0.06)+'" fill="'+rGrad(c0,shade(c0,-30))+'"'+st+'/>';
   B+='<circle cx="'+(cx-u*0.09)+'" cy="'+(cy-u*0.12)+'" r="'+(u*0.026)+'" fill="'+cL+'"/><circle cx="'+(cx+u*0.09)+'" cy="'+(cy-u*0.12)+'" r="'+(u*0.026)+'" fill="'+cL+'"/>';
-  B+='<circle cx="'+(cx-u*0.09)+'" cy="'+(cy-u*0.12)+'" r="'+(u*0.012)+'" fill="#161616"/><circle cx="'+(cx+u*0.09)+'" cy="'+(cy-u*0.12)+'" r="'+(u*0.012)+'" fill="#161616"/>';
+  B+='<circle cx="'+(cx-u*0.09)+'" cy="'+(cy-u*0.12)+'" r="'+(u*0.012)+'" fill="#161616"/><circle cx="'+(cx+u*0.09)+'" cy="'+(cy-u*0.12)+'" r="'+(u*0.012)+'" fill="#161616"/>'+eyeHi(cx-u*0.086,cy-u*0.124,u*0.004)+eyeHi(cx+u*0.094,cy-u*0.124,u*0.004);
   B+='<path d="M'+(cx-u*0.08)+','+(cy+u*0.06)+' Q'+cx+','+(cy+u*0.13)+' '+(cx+u*0.08)+','+(cy+u*0.06)+'" fill="none" stroke="#161616" stroke-width="'+(u*0.01)+'" stroke-linecap="round"/>';
+  B+='<ellipse cx="'+cx+'" cy="'+(cy+u*0.32)+'" rx="'+(u*0.24)+'" ry="'+(u*0.02)+'" fill="none" stroke="'+cL+'" stroke-width="3" opacity="0.5"/><ellipse cx="'+cx+'" cy="'+(cy+u*0.36)+'" rx="'+(u*0.3)+'" ry="'+(u*0.022)+'" fill="none" stroke="'+cL+'" stroke-width="3" opacity="0.35"/>';
   return B;
 }
 function drawBee(r,w,h,pal,eff,o){
@@ -1779,7 +1800,8 @@ function drawBee(r,w,h,pal,eff,o){
   }
   B+='<ellipse cx="'+(cx-u*0.06)+'" cy="'+(cy-u*0.12)+'" rx="'+(u*0.09)+'" ry="'+(u*0.05)+'" fill="'+cL+'" opacity="0.75" transform="rotate(-32 '+(cx-u*0.06)+' '+(cy-u*0.12)+')"/>';
   B+='<ellipse cx="'+(cx+u*0.06)+'" cy="'+(cy-u*0.12)+'" rx="'+(u*0.09)+'" ry="'+(u*0.05)+'" fill="'+cL+'" opacity="0.75" transform="rotate(32 '+(cx+u*0.06)+' '+(cy-u*0.12)+')"/>';
-  B+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(u*0.19)+'" ry="'+(u*0.12)+'" fill="#f2c230"'+st+'/>';
+  B+=hl(cx-u*0.07,cy-u*0.13,u*0.03,u*0.014,0.6)+hl(cx+u*0.05,cy-u*0.13,u*0.03,u*0.014,0.6);
+  B+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(u*0.19)+'" ry="'+(u*0.12)+'" fill="'+rGrad("#f2c230","#e8a34c")+'"'+st+'/>';
   for(var sb=0;sb<3;sb++){var bx=cx-u*0.08+sb*u*0.08;B+='<path d="M'+bx+','+(cy-u*0.11)+' Q'+(bx+u*0.02)+','+cy+' '+bx+','+(cy+u*0.11)+'" fill="none" stroke="#161616" stroke-width="'+(u*0.022)+'"/>';}
   B+='<circle cx="'+(cx+u*0.16)+'" cy="'+(cy-u*0.03)+'" r="'+(u*0.012)+'" fill="#161616"/>';
   B+='<path d="M'+(cx+u*0.14)+','+(cy-u*0.1)+' Q'+(cx+u*0.16)+','+(cy-u*0.2)+' '+(cx+u*0.2)+','+(cy-u*0.2)+'" fill="none" stroke="#161616" stroke-width="'+(u*0.008)+'"/>';
@@ -1791,36 +1813,37 @@ function drawFood(r,w,h,pal,eff,kind){
   var st=eff.stroke?' stroke="'+eff.stroke+'" stroke-width="'+sw.toFixed(1)+'" stroke-linejoin="round" stroke-linecap="round"':'';
   var B='<ellipse cx="'+cx+'" cy="'+(cy+u*0.3)+'" rx="'+(u*0.28)+'" ry="'+(u*0.045)+'" fill="'+c0+'" opacity="0.25"/>';
   if(kind==="apel"){
-    B+='<circle cx="'+cx+'" cy="'+(cy+u*0.02)+'" r="'+(u*0.17)+'" fill="'+c1+'"'+st+'/>';
+    B+='<circle cx="'+cx+'" cy="'+(cy+u*0.02)+'" r="'+(u*0.17)+'" fill="'+rGrad(c1,shade(c1,-30))+'"'+st+'/>';
     B+='<path d="M'+cx+','+(cy-u*0.14)+' Q'+cx+','+(cy-u*0.24)+' '+(cx+u*0.03)+','+(cy-u*0.26)+'" fill="none" stroke="'+c0+'" stroke-width="'+(u*0.016)+'"/>';
     B+='<ellipse cx="'+(cx+u*0.08)+'" cy="'+(cy-u*0.16)+'" rx="'+(u*0.06)+'" ry="'+(u*0.025)+'" fill="'+c0+'" transform="rotate(-30 '+(cx+u*0.08)+' '+(cy-u*0.16)+')"/>';
     B+='<ellipse cx="'+(cx-u*0.06)+'" cy="'+(cy-u*0.05)+'" rx="'+(u*0.03)+'" ry="'+(u*0.05)+'" fill="'+cL+'" opacity="0.6" transform="rotate(20 '+(cx-u*0.06)+' '+(cy-u*0.05)+')"/>';
   }else if(kind==="pisang"){
-    B+='<path d="M'+(cx-u*0.2)+','+(cy-u*0.18)+' Q'+(cx-u*0.05)+','+(cy+u*0.28)+' '+(cx+u*0.22)+','+(cy-u*0.12)+' Q'+(cx+u*0.05)+','+(cy+u*0.08)+' '+(cx-u*0.14)+','+(cy-u*0.08)+' Z" fill="#f2c230"'+st+'/>';
+    B+='<path d="M'+(cx-u*0.2)+','+(cy-u*0.18)+' Q'+(cx-u*0.05)+','+(cy+u*0.28)+' '+(cx+u*0.22)+','+(cy-u*0.12)+' Q'+(cx+u*0.05)+','+(cy+u*0.08)+' '+(cx-u*0.14)+','+(cy-u*0.08)+' Z" fill="'+rGrad("#f2c230","#e8a34c")+'"'+st+'/>';
     B+='<rect x="'+(cx-u*0.23)+'" y="'+(cy-u*0.22)+'" width="'+(u*0.05)+'" height="'+(u*0.07)+'" fill="'+c0+'" transform="rotate(-20 '+(cx-u*0.2)+' '+(cy-u*0.18)+')"/>';
   }else if(kind==="jamur"){
-    B+='<path d="M'+(cx-u*0.2)+','+(cy-u*0.02)+' A'+(u*0.2)+' '+(u*0.2)+' 0 0 1 '+(cx+u*0.2)+','+(cy-u*0.02)+' Z" fill="'+c1+'"'+st+'/>';
+    B+='<path d="M'+(cx-u*0.2)+','+(cy-u*0.02)+' A'+(u*0.2)+' '+(u*0.2)+' 0 0 1 '+(cx+u*0.2)+','+(cy-u*0.02)+' Z" fill="'+rGrad(c1,shade(c1,-30))+'"'+st+'/>';
     B+='<circle cx="'+(cx-u*0.09)+'" cy="'+(cy-u*0.1)+'" r="'+(u*0.028)+'" fill="'+cL+'"/><circle cx="'+(cx+u*0.07)+'" cy="'+(cy-u*0.13)+'" r="'+(u*0.022)+'" fill="'+cL+'"/><circle cx="'+(cx+u*0.12)+'" cy="'+(cy-u*0.05)+'" r="'+(u*0.018)+'" fill="'+cL+'"/>';
     B+='<rect x="'+(cx-u*0.06)+'" y="'+(cy-u*0.02)+'" width="'+(u*0.12)+'" height="'+(u*0.2)+'" fill="'+cL+'"'+st+'/>';
   }else if(kind==="stroberi"){
-    B+='<path d="M'+cx+','+(cy+u*0.22)+' C'+(cx-u*0.17)+','+(cy-u*0.02)+' '+(cx-u*0.14)+','+(cy-u*0.18)+' '+cx+','+(cy-u*0.1)+' C'+(cx+u*0.14)+','+(cy-u*0.18)+' '+(cx+u*0.17)+','+(cy-u*0.02)+' '+cx+','+(cy+u*0.22)+' Z" fill="'+c1+'"'+st+'/>';
+    B+='<path d="M'+cx+','+(cy+u*0.22)+' C'+(cx-u*0.17)+','+(cy-u*0.02)+' '+(cx-u*0.14)+','+(cy-u*0.18)+' '+cx+','+(cy-u*0.1)+' C'+(cx+u*0.14)+','+(cy-u*0.18)+' '+(cx+u*0.17)+','+(cy-u*0.02)+' '+cx+','+(cy+u*0.22)+' Z" fill="'+rGrad(c1,shade(c1,-30))+'"'+st+'/>';
     [[-0.07,-0.05],[0.06,-0.02],[-0.02,0.06],[0.09,0.07],[-0.09,0.1]].forEach(function(sp){B+='<ellipse cx="'+(cx+u*sp[0])+'" cy="'+(cy+u*sp[1])+'" rx="'+(u*0.012)+'" ry="'+(u*0.02)+'" fill="'+cL+'"/>';});
     B+='<polygon points="'+cx+','+(cy-u*0.1)+' '+(cx-u*0.09)+','+(cy-u*0.2)+' '+(cx-u*0.02)+','+(cy-u*0.14)+' '+(cx+u*0.05)+','+(cy-u*0.21)+' '+(cx+u*0.1)+','+(cy-u*0.12)+'" fill="'+c0+'"/>';
   }else if(kind==="pizza"){
     B+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(u*0.19)+'" fill="#e8a34c"'+st+'/>';
-    B+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(u*0.155)+'" fill="#f2c230"'+st+'/>';
+    B+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(u*0.155)+'" fill="'+rGrad("#f2c230","#f0b429")+'"'+st+'/>';
     B+='<circle cx="'+(cx-u*0.06)+'" cy="'+(cy-u*0.04)+'" r="'+(u*0.03)+'" fill="'+c1+'"/><circle cx="'+(cx+u*0.06)+'" cy="'+(cy+u*0.03)+'" r="'+(u*0.03)+'" fill="'+c1+'"/><circle cx="'+(cx+u*0.01)+'" cy="'+(cy-u*0.09)+'" r="'+(u*0.025)+'" fill="'+c1+'"/>';
     B+='<path d="M'+cx+','+cy+' L'+(cx+u*0.13)+','+(cy-u*0.08)+' M'+cx+','+cy+' L'+(cx-u*0.11)+','+(cy+u*0.1)+'" stroke="#e8a34c" stroke-width="'+(u*0.012)+'"/>';
+    B+='<ellipse cx="'+(cx-u*0.1)+'" cy="'+(cy+u*0.08)+'" rx="'+(u*0.025)+'" ry="'+(u*0.012)+'" fill="#3f7d2c" transform="rotate(-30 '+(cx-u*0.1)+' '+(cy+u*0.08)+')"/><ellipse cx="'+(cx+u*0.1)+'" cy="'+(cy-u*0.08)+'" rx="'+(u*0.025)+'" ry="'+(u*0.012)+'" fill="#3f7d2c" transform="rotate(24 '+(cx+u*0.1)+' '+(cy-u*0.08)+')"/>';
   }else if(kind==="donat"){
     B+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(u*0.18)+'" fill="#e8a34c"'+st+'/>';
-    B+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(u*0.15)+'" fill="'+c1+'"'+st+'/>';
+    B+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(u*0.15)+'" fill="'+rGrad(c1,shade(c1,-25))+'"'+st+'/>';
     B+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(u*0.06)+'" fill="'+cL+'"'+st+'/>';
     for(var sp=0;sp<8;sp++){var sa=sp/8*Math.PI*2;B+='<rect x="'+(cx+Math.cos(sa)*u*0.11-u*0.012)+'" y="'+(cy+Math.sin(sa)*u*0.11-u*0.005)+'" width="'+(u*0.024)+'" height="'+(u*0.01)+'" fill="'+(sp%2?c2:cL)+'" transform="rotate('+(sp*47)+' '+cx+' '+cy+')"/>';}
   }else if(kind==="eskrim"){
     B+='<polygon points="'+(cx-u*0.1)+','+(cy+u*0.04)+' '+(cx+u*0.1)+','+(cy+u*0.04)+' '+cx+','+(cy+u*0.28)+'" fill="#e8a34c"'+st+'/>';
     B+='<path d="M'+(cx-u*0.07)+','+(cy+u*0.12)+' L'+(cx+u*0.07)+','+(cy+u*0.2)+' M'+(cx+u*0.07)+','+(cy+u*0.12)+' L'+(cx-u*0.07)+','+(cy+u*0.2)+'" stroke="'+c2+'" stroke-width="'+(u*0.008)+'"/>';
-    B+='<circle cx="'+cx+'" cy="'+(cy-u*0.02)+'" r="'+(u*0.12)+'" fill="'+c1+'"'+st+'/>';
-    B+='<circle cx="'+cx+'" cy="'+(cy-u*0.12)+'" r="'+(u*0.1)+'" fill="'+c2+'"'+st+'/>';
+    B+='<circle cx="'+cx+'" cy="'+(cy-u*0.02)+'" r="'+(u*0.12)+'" fill="'+rGrad(c1,shade(c1,-25))+'"'+st+'/>';
+    B+='<circle cx="'+cx+'" cy="'+(cy-u*0.12)+'" r="'+(u*0.1)+'" fill="'+rGrad(c2,shade(c2,-25))+'"'+st+'/>';
     B+='<circle cx="'+cx+'" cy="'+(cy-u*0.22)+'" r="'+(u*0.022)+'" fill="#c1272d"'+st+'/>';
   }
   return B;
@@ -1831,7 +1854,7 @@ function drawVehicle(r,w,h,pal,eff,kind){
   var st=eff.stroke?' stroke="'+eff.stroke+'" stroke-width="'+sw.toFixed(1)+'" stroke-linejoin="round" stroke-linecap="round"':'';
   var B="";
   if(kind==="sepeda"){
-    B+='<ellipse cx="'+cx+'" cy="'+(cy+u*0.28)+'" rx="'+(u*0.34)+'" ry="'+(u*0.04)+'" fill="'+c0+'" opacity="0.2"/>';
+    B+='<ellipse cx="'+cx+'" cy="'+(cy+u*0.28)+'" rx="'+(u*0.34)+'" ry="'+(u*0.04)+'" fill="'+c0+'" opacity="0.2"/>'+'<rect x="0" y="'+(cy+u*0.26)+'" width="'+w+'" height="'+(u*0.05)+'" fill="'+shade(c0,-45)+'"/><path d="M0,'+(cy+u*0.285)+' L'+w+','+(cy+u*0.285)+'" stroke="'+cL+'" stroke-width="'+(u*0.008)+'" stroke-dasharray="'+(u*0.05)+' '+(u*0.04)+'"/>';
     B+='<circle cx="'+(cx-u*0.2)+'" cy="'+(cy+u*0.14)+'" r="'+(u*0.11)+'" fill="none" stroke="'+(eff.stroke||"#161616")+'" stroke-width="'+(u*0.014)+'"/>';
     B+='<circle cx="'+(cx+u*0.2)+'" cy="'+(cy+u*0.14)+'" r="'+(u*0.11)+'" fill="none" stroke="'+(eff.stroke||"#161616")+'" stroke-width="'+(u*0.014)+'"/>';
     B+='<path d="M'+(cx-u*0.2)+','+(cy+u*0.14)+' L'+(cx-u*0.02)+','+(cy-u*0.02)+' L'+(cx+u*0.2)+','+(cy+u*0.14)+' M'+(cx-u*0.02)+','+(cy-u*0.02)+' L'+(cx+u*0.08)+','+(cy-u*0.02)+' M'+(cx-u*0.02)+','+(cy-u*0.02)+' L'+(cx-u*0.08)+','+(cy-u*0.12)+' M'+(cx+u*0.08)+','+(cy-u*0.02)+' L'+(cx+u*0.14)+','+(cy-u*0.14)+'" fill="none" stroke="'+c0+'" stroke-width="'+(u*0.016)+'" stroke-linecap="round"/>';
@@ -1839,19 +1862,19 @@ function drawVehicle(r,w,h,pal,eff,kind){
   }else if(kind==="kapal"){
     B+='<path d="M'+(cx-u*0.26)+','+(cy+u*0.02)+' L'+(cx+u*0.26)+','+(cy+u*0.02)+' L'+(cx+u*0.18)+','+(cy+u*0.16)+' L'+(cx-u*0.18)+','+(cy+u*0.16)+' Z" fill="'+c0+'"'+st+'/>';
     B+='<path d="M'+cx+','+(cy+u*0.02)+' L'+cx+','+(cy-u*0.26)+'" stroke="'+(eff.stroke||c0)+'" stroke-width="'+(u*0.014)+'"/>';
-    B+='<polygon points="'+cx+','+(cy-u*0.26)+' '+(cx+u*0.16)+','+(cy-u*0.06)+' '+cx+','+(cy-u*0.02)+'" fill="'+c1+'"'+st+'/>';
+    B+='<polygon points="'+cx+','+(cy-u*0.26)+' '+(cx+u*0.16)+','+(cy-u*0.06)+' '+cx+','+(cy-u*0.02)+'" fill="'+rGrad(c1,shade(c1,-25))+'"'+st+'/>';
     B+='<polygon points="'+cx+','+(cy-u*0.24)+' '+(cx-u*0.11)+','+(cy-u*0.08)+' '+cx+','+(cy-u*0.04)+'" fill="'+c2+'"'+st+'/>';
     B+='<path d="'+wavePath(r,w,cy+u*0.24,u*0.02,w*0.3)+'" fill="none" stroke="'+c2+'" stroke-width="'+(u*0.012)+'" opacity="0.7"/>';
   }else if(kind==="kereta"){
     B+='<rect x="'+(cx-u*0.26)+'" y="'+(cy-u*0.18)+'" width="'+(u*0.52)+'" height="'+(u*0.3)+'" rx="'+(u*0.04)+'" fill="'+c0+'"'+st+'/>';
-    B+='<rect x="'+(cx-u*0.2)+'" y="'+(cy-u*0.12)+'" width="'+(u*0.11)+'" height="'+(u*0.09)+'" rx="'+(u*0.02)+'" fill="'+c2+'"/>';
+    B+='<rect x="'+(cx-u*0.2)+'" y="'+(cy-u*0.12)+'" width="'+(u*0.11)+'" height="'+(u*0.09)+'" rx="'+(u*0.02)+'" fill="'+c2+'"/>'+hl(cx-u*0.17,cy-u*0.09,u*0.02,u*0.012,0.55);
     B+='<rect x="'+(cx-u*0.03)+'" y="'+(cy-u*0.12)+'" width="'+(u*0.11)+'" height="'+(u*0.09)+'" rx="'+(u*0.02)+'" fill="'+c2+'"/>';
     B+='<rect x="'+(cx+u*0.14)+'" y="'+(cy-u*0.12)+'" width="'+(u*0.08)+'" height="'+(u*0.09)+'" rx="'+(u*0.02)+'" fill="'+cL+'"/>';
     B+='<rect x="'+(cx+u*0.16)+'" y="'+(cy-u*0.3)+'" width="'+(u*0.06)+'" height="'+(u*0.13)+'" fill="'+c1+'"'+st+'/>';
     B+='<circle cx="'+(cx-u*0.16)+'" cy="'+(cy+u*0.16)+'" r="'+(u*0.045)+'" fill="#161616"/><circle cx="'+(cx+u*0.02)+'" cy="'+(cy+u*0.16)+'" r="'+(u*0.045)+'" fill="#161616"/><circle cx="'+(cx+u*0.16)+'" cy="'+(cy+u*0.16)+'" r="'+(u*0.045)+'" fill="#161616"/>';
     B+='<path d="M'+(w*0.05)+','+(cy+u*0.24)+' L'+(w*0.95)+','+(cy+u*0.24)+'" stroke="'+(eff.stroke||c0)+'" stroke-width="'+(u*0.012)+'"/>';
   }else if(kind==="motor"){
-    B+='<ellipse cx="'+cx+'" cy="'+(cy+u*0.28)+'" rx="'+(u*0.34)+'" ry="'+(u*0.04)+'" fill="'+c0+'" opacity="0.2"/>';
+    B+='<ellipse cx="'+cx+'" cy="'+(cy+u*0.28)+'" rx="'+(u*0.34)+'" ry="'+(u*0.04)+'" fill="'+c0+'" opacity="0.2"/>'+'<rect x="0" y="'+(cy+u*0.26)+'" width="'+w+'" height="'+(u*0.05)+'" fill="'+shade(c0,-45)+'"/><path d="M0,'+(cy+u*0.285)+' L'+w+','+(cy+u*0.285)+'" stroke="'+cL+'" stroke-width="'+(u*0.008)+'" stroke-dasharray="'+(u*0.05)+' '+(u*0.04)+'"/>';
     B+='<circle cx="'+(cx-u*0.2)+'" cy="'+(cy+u*0.14)+'" r="'+(u*0.1)+'" fill="none" stroke="'+(eff.stroke||"#161616")+'" stroke-width="'+(u*0.014)+'"/>';
     B+='<circle cx="'+(cx+u*0.2)+'" cy="'+(cy+u*0.14)+'" r="'+(u*0.1)+'" fill="none" stroke="'+(eff.stroke||"#161616")+'" stroke-width="'+(u*0.014)+'"/>';
     B+='<circle cx="'+(cx-u*0.2)+'" cy="'+(cy+u*0.14)+'" r="'+(u*0.035)+'" fill="'+c1+'"/>';
@@ -1862,7 +1885,7 @@ function drawVehicle(r,w,h,pal,eff,kind){
     B+='<circle cx="'+(cx-u*0.14)+'" cy="'+(cy-u*0.04)+'" r="'+(u*0.02)+'" fill="'+c2+'"/>';
     B+='<rect x="'+(cx+u*0.08)+'" y="'+(cy-u*0.14)+'" width="'+(u*0.1)+'" height="'+(u*0.045)+'" rx="'+(u*0.02)+'" fill="'+c1+'"'+st+'/>';
   }else if(kind==="balonudara"){
-    B+='<circle cx="'+cx+'" cy="'+(cy-u*0.08)+'" r="'+(u*0.2)+'" fill="'+c1+'"'+st+'/>';
+    B+='<circle cx="'+cx+'" cy="'+(cy-u*0.08)+'" r="'+(u*0.2)+'" fill="'+rGrad(c1,shade(c1,-30))+'"'+st+'/>'+hl(cx-u*0.07,cy-u*0.15,u*0.05,u*0.03,0.5);
     B+='<path d="M'+cx+','+(cy-u*0.28)+' A'+(u*0.2)+' '+(u*0.2)+' 0 0 1 '+cx+','+(cy+u*0.12)+'" fill="none" stroke="'+c0+'" stroke-width="'+(u*0.014)+'" opacity="0.7"/>';
     B+='<path d="M'+(cx-u*0.1)+','+(cy-u*0.24)+' Q'+(cx-u*0.14)+','+(cy-u*0.08)+' '+(cx-u*0.1)+','+(cy+u*0.08)+'" fill="none" stroke="'+c2+'" stroke-width="'+(u*0.012)+'" opacity="0.8"/>';
     B+='<path d="M'+(cx+u*0.1)+','+(cy-u*0.24)+' Q'+(cx+u*0.14)+','+(cy-u*0.08)+' '+(cx+u*0.1)+','+(cy+u*0.08)+'" fill="none" stroke="'+c2+'" stroke-width="'+(u*0.012)+'" opacity="0.8"/>';
@@ -1878,18 +1901,18 @@ function drawObject(r,w,h,pal,eff,kind){
   var st=eff.stroke?' stroke="'+eff.stroke+'" stroke-width="'+sw.toFixed(1)+'" stroke-linejoin="round" stroke-linecap="round"':'';
   var B="";
   if(kind==="gitar"){
-    B+='<circle cx="'+(cx-u*0.06)+'" cy="'+(cy+u*0.08)+'" r="'+(u*0.13)+'" fill="'+c0+'"'+st+'/>';
+    B+='<circle cx="'+(cx-u*0.06)+'" cy="'+(cy+u*0.08)+'" r="'+(u*0.13)+'" fill="'+rGrad(c0,shade(c0,-30))+'"'+st+'/>';
     B+='<circle cx="'+(cx+u*0.06)+'" cy="'+(cy-u*0.02)+'" r="'+(u*0.09)+'" fill="'+c0+'"'+st+'/>';
     B+='<circle cx="'+(cx-u*0.02)+'" cy="'+(cy+u*0.06)+'" r="'+(u*0.045)+'" fill="'+cL+'"'+st+'/>';
     B+='<rect x="'+(cx+u*0.08)+'" y="'+(cy-u*0.28)+'" width="'+(u*0.05)+'" height="'+(u*0.3)+'" fill="'+c1+'"'+st+' transform="rotate(24 '+(cx+u*0.1)+' '+(cy-u*0.13)+')"/>';
     B+='<rect x="'+(cx+u*0.16)+'" y="'+(cy-u*0.32)+'" width="'+(u*0.07)+'" height="'+(u*0.05)+'" fill="'+c2+'" transform="rotate(24 '+(cx+u*0.18)+' '+(cy-u*0.3)+')"/>';
   }else if(kind==="buku"){
-    B+='<rect x="'+(cx-u*0.2)+'" y="'+(cy-u*0.16)+'" width="'+(u*0.4)+'" height="'+(u*0.32)+'" rx="'+(u*0.02)+'" fill="'+c0+'"'+st+'/>';
+    B+='<rect x="'+(cx-u*0.2)+'" y="'+(cy-u*0.16)+'" width="'+(u*0.4)+'" height="'+(u*0.32)+'" rx="'+(u*0.02)+'" fill="'+rGrad(c0,shade(c0,-25))+'"'+st+'/>';
     B+='<rect x="'+(cx-u*0.16)+'" y="'+(cy-u*0.12)+'" width="'+(u*0.32)+'" height="'+(u*0.24)+'" fill="'+cL+'"/>';
     B+='<path d="M'+cx+','+(cy-u*0.12)+' L'+cx+','+(cy+u*0.12)+'" stroke="'+c1+'" stroke-width="'+(u*0.012)+'"/>';
     for(var bl=0;bl<3;bl++){B+='<path d="M'+(cx-u*0.12)+','+(cy-u*0.06+bl*u*0.06)+' L'+(cx-u*0.03)+','+(cy-u*0.06+bl*u*0.06)+'" stroke="'+c2+'" stroke-width="'+(u*0.008)+'"/>';}
   }else if(kind==="payung"){
-    B+='<path d="M'+(cx-u*0.24)+','+(cy-u*0.02)+' A'+(u*0.24)+' '+(u*0.24)+' 0 0 1 '+(cx+u*0.24)+','+(cy-u*0.02)+' Z" fill="'+c1+'"'+st+'/>';
+    B+='<path d="M'+(cx-u*0.24)+','+(cy-u*0.02)+' A'+(u*0.24)+' '+(u*0.24)+' 0 0 1 '+(cx+u*0.24)+','+(cy-u*0.02)+' Z" fill="'+rGrad(c1,shade(c1,-25))+'"'+st+'/>';
     B+='<path d="M'+(cx-u*0.12)+','+(cy-u*0.02)+' A'+(u*0.12)+' '+(u*0.12)+' 0 0 1 '+(cx+u*0.12)+','+(cy-u*0.02)+'" fill="'+c0+'" opacity="0.5"/>';
     B+='<path d="M'+cx+','+(cy-u*0.02)+' L'+cx+','+(cy+u*0.2)+'" stroke="'+(eff.stroke||c0)+'" stroke-width="'+(u*0.012)+'"/>';
     B+='<path d="M'+cx+','+(cy+u*0.2)+' Q'+cx+','+(cy+u*0.28)+' '+(cx-u*0.05)+','+(cy+u*0.26)+'" fill="none" stroke="'+(eff.stroke||c0)+'" stroke-width="'+(u*0.012)+'" stroke-linecap="round"/>';
@@ -1897,12 +1920,12 @@ function drawObject(r,w,h,pal,eff,kind){
   }else if(kind==="kamera"){
     B+='<rect x="'+(cx-u*0.22)+'" y="'+(cy-u*0.13)+'" width="'+(u*0.44)+'" height="'+(u*0.26)+'" rx="'+(u*0.03)+'" fill="'+c0+'"'+st+'/>';
     B+='<rect x="'+(cx-u*0.08)+'" y="'+(cy-u*0.18)+'" width="'+(u*0.16)+'" height="'+(u*0.06)+'" rx="'+(u*0.015)+'" fill="'+c1+'"'+st+'/>';
-    B+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(u*0.09)+'" fill="'+c2+'"'+st+'/>';
-    B+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(u*0.05)+'" fill="'+cL+'"/>';
+    B+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(u*0.09)+'" fill="'+rGrad(c2,shade(c2,-30))+'"'+st+'/>';
+    B+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(u*0.05)+'" fill="'+cL+'"/>'+hl(cx-u*0.015,cy-u*0.015,u*0.015,u*0.01,0.7);
     B+='<circle cx="'+(cx-u*0.02)+'" cy="'+(cy-u*0.02)+'" r="'+(u*0.015)+'" fill="'+c2+'"/>';
     B+='<circle cx="'+(cx+u*0.16)+'" cy="'+(cy-u*0.08)+'" r="'+(u*0.018)+'" fill="'+c1+'"/>';
   }else if(kind==="mahkota"){
-    B+='<polygon points="'+(cx-u*0.2)+','+(cy+u*0.14)+' '+(cx-u*0.22)+','+(cy-u*0.1)+' '+(cx-u*0.1)+','+(cy-u*0.02)+' '+cx+','+(cy-u*0.18)+' '+(cx+u*0.1)+','+(cy-u*0.02)+' '+(cx+u*0.22)+','+(cy-u*0.1)+' '+(cx+u*0.2)+','+(cy+u*0.14)+'" fill="'+c1+'"'+st+'/>';
+    B+='<polygon points="'+(cx-u*0.2)+','+(cy+u*0.14)+' '+(cx-u*0.22)+','+(cy-u*0.1)+' '+(cx-u*0.1)+','+(cy-u*0.02)+' '+cx+','+(cy-u*0.18)+' '+(cx+u*0.1)+','+(cy-u*0.02)+' '+(cx+u*0.22)+','+(cy-u*0.1)+' '+(cx+u*0.2)+','+(cy+u*0.14)+'" fill="'+rGrad(c1,shade(c1,-25))+'"'+st+'/>';
     B+='<circle cx="'+cx+'" cy="'+(cy+u*0.04)+'" r="'+(u*0.025)+'" fill="'+c2+'"/><circle cx="'+(cx-u*0.12)+'" cy="'+(cy+u*0.04)+'" r="'+(u*0.018)+'" fill="'+c2+'"/><circle cx="'+(cx+u*0.12)+'" cy="'+(cy+u*0.04)+'" r="'+(u*0.018)+'" fill="'+c2+'"/>';
     B+='<circle cx="'+cx+'" cy="'+(cy-u*0.18)+'" r="'+(u*0.018)+'" fill="'+cL+'"/>';
   }else if(kind==="robot"){
@@ -1911,18 +1934,18 @@ function drawObject(r,w,h,pal,eff,kind){
     B+='<circle cx="'+cx+'" cy="'+(cy-u*0.33)+'" r="'+(u*0.018)+'" fill="'+c1+'"/>';
     B+='<circle cx="'+(cx-u*0.05)+'" cy="'+(cy-u*0.15)+'" r="'+(u*0.02)+'" fill="'+c2+'"/><circle cx="'+(cx+u*0.05)+'" cy="'+(cy-u*0.15)+'" r="'+(u*0.02)+'" fill="'+c2+'"/>';
     B+='<rect x="'+(cx-u*0.07)+'" y="'+(cy-u*0.1)+'" width="'+(u*0.14)+'" height="'+(u*0.02)+'" fill="'+cL+'"/>';
-    B+='<rect x="'+(cx-u*0.16)+'" y="'+(cy-u*0.04)+'" width="'+(u*0.32)+'" height="'+(u*0.22)+'" rx="'+(u*0.03)+'" fill="'+c1+'"'+st+'/>';
+    B+='<rect x="'+(cx-u*0.16)+'" y="'+(cy-u*0.04)+'" width="'+(u*0.32)+'" height="'+(u*0.22)+'" rx="'+(u*0.03)+'" fill="'+rGrad(c1,shade(c1,-25))+'"'+st+'/>';
     B+='<circle cx="'+(cx-u*0.06)+'" cy="'+(cy+u*0.04)+'" r="'+(u*0.02)+'" fill="'+c2+'"/><circle cx="'+(cx+u*0.06)+'" cy="'+(cy+u*0.04)+'" r="'+(u*0.02)+'" fill="'+cL+'"/>';
     B+='<path d="M'+(cx-u*0.16)+','+(cy-u*0.02)+' L'+(cx-u*0.24)+','+(cy+u*0.1)+' M'+(cx+u*0.16)+','+(cy-u*0.02)+' L'+(cx+u*0.24)+','+(cy+u*0.1)+'" stroke="'+c0+'" stroke-width="'+(u*0.02)+'" stroke-linecap="round"/>';
   }else if(kind==="hantu"){
-    B+='<path d="M'+(cx-u*0.15)+','+(cy+u*0.18)+' L'+(cx-u*0.15)+','+(cy-u*0.08)+' A'+(u*0.15)+' '+(u*0.15)+' 0 0 1 '+(cx+u*0.15)+','+(cy-u*0.08)+' L'+(cx+u*0.15)+','+(cy+u*0.18)+' L'+(cx+u*0.075)+','+(cy+u*0.1)+' L'+cx+','+(cy+u*0.18)+' L'+(cx-u*0.075)+','+(cy+u*0.1)+' Z" fill="'+cL+'"'+st+'/>';
+    B+='<path d="M'+(cx-u*0.15)+','+(cy+u*0.18)+' L'+(cx-u*0.15)+','+(cy-u*0.08)+' A'+(u*0.15)+' '+(u*0.15)+' 0 0 1 '+(cx+u*0.15)+','+(cy-u*0.08)+' L'+(cx+u*0.15)+','+(cy+u*0.18)+' L'+(cx+u*0.075)+','+(cy+u*0.1)+' L'+cx+','+(cy+u*0.18)+' L'+(cx-u*0.075)+','+(cy+u*0.1)+' Z" fill="'+rGrad(cL,shade(cL,-25))+'"'+st+'/>';
     B+='<circle cx="'+(cx-u*0.05)+'" cy="'+(cy-u*0.02)+'" r="'+(u*0.02)+'" fill="#161616"/><circle cx="'+(cx+u*0.05)+'" cy="'+(cy-u*0.02)+'" r="'+(u*0.02)+'" fill="#161616"/>';
     B+='<ellipse cx="'+cx+'" cy="'+(cy+u*0.06)+'" rx="'+(u*0.02)+'" ry="'+(u*0.03)+'" fill="#161616"/>';
   }else if(kind==="alien"){
     B+='<path d="M'+(cx-u*0.06)+','+(cy-u*0.2)+' Q'+(cx-u*0.1)+','+(cy-u*0.32)+' '+(cx-u*0.14)+','+(cy-u*0.32)+'" fill="none" stroke="'+c0+'" stroke-width="'+(u*0.01)+'"/>';
     B+='<path d="M'+(cx+u*0.06)+','+(cy-u*0.2)+' Q'+(cx+u*0.1)+','+(cy-u*0.32)+' '+(cx+u*0.14)+','+(cy-u*0.32)+'" fill="none" stroke="'+c0+'" stroke-width="'+(u*0.01)+'"/>';
     B+='<circle cx="'+(cx-u*0.14)+'" cy="'+(cy-u*0.32)+'" r="'+(u*0.016)+'" fill="'+c2+'"/><circle cx="'+(cx+u*0.14)+'" cy="'+(cy-u*0.32)+'" r="'+(u*0.016)+'" fill="'+c2+'"/>';
-    B+='<ellipse cx="'+cx+'" cy="'+(cy-u*0.06)+'" rx="'+(u*0.15)+'" ry="'+(u*0.17)+'" fill="#7bc96f"'+st+'/>';
+    B+='<ellipse cx="'+cx+'" cy="'+(cy-u*0.06)+'" rx="'+(u*0.15)+'" ry="'+(u*0.17)+'" fill="'+rGrad("#7bc96f","#4da34a")+'"'+st+'/>';
     B+='<ellipse cx="'+(cx-u*0.06)+'" cy="'+(cy-u*0.08)+'" rx="'+(u*0.035)+'" ry="'+(u*0.055)+'" fill="#161616" transform="rotate(-18 '+(cx-u*0.06)+' '+(cy-u*0.08)+')"/>';
     B+='<ellipse cx="'+(cx+u*0.06)+'" cy="'+(cy-u*0.08)+'" rx="'+(u*0.035)+'" ry="'+(u*0.055)+'" fill="#161616" transform="rotate(18 '+(cx+u*0.06)+' '+(cy-u*0.08)+')"/>';
     B+='<path d="M'+(cx-u*0.03)+','+(cy+u*0.04)+' Q'+cx+','+(cy+u*0.07)+' '+(cx+u*0.03)+','+(cy+u*0.04)+'" fill="none" stroke="#161616" stroke-width="'+(u*0.008)+'" stroke-linecap="round"/>';
@@ -1930,7 +1953,7 @@ function drawObject(r,w,h,pal,eff,kind){
     B+='<ellipse cx="'+cx+'" cy="'+(cy+u*0.22)+'" rx="'+(u*0.13)+'" ry="'+(u*0.08)+'" fill="'+c1+'"'+st+'/>';
   }else if(kind==="kompas"){
     B+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(u*0.21)+'" fill="'+c0+'"'+st+'/>';
-    B+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(u*0.17)+'" fill="'+cL+'"'+st+'/>';
+    B+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(u*0.17)+'" fill="'+rGrad(cL,shade(cL,-20))+'"'+st+'/>';
     for(var tk=0;tk<12;tk++){var ta=tk/12*Math.PI*2;B+='<path d="M'+(cx+Math.cos(ta)*u*0.15).toFixed(0)+','+(cy+Math.sin(ta)*u*0.15).toFixed(0)+' L'+(cx+Math.cos(ta)*u*0.17).toFixed(0)+','+(cy+Math.sin(ta)*u*0.17).toFixed(0)+'" stroke="'+c0+'" stroke-width="'+(tk%3===0?u*0.012:u*0.006)+'"/>';}
     B+='<polygon points="'+cx+','+(cy-u*0.13)+' '+(cx+u*0.035)+','+cy+' '+(cx-u*0.035)+','+cy+'" fill="'+c1+'"'+st+'/>';
     B+='<polygon points="'+cx+','+(cy+u*0.13)+' '+(cx+u*0.035)+','+cy+' '+(cx-u*0.035)+','+cy+'" fill="'+c2+'"'+st+'/>';
@@ -1949,7 +1972,7 @@ function drawBuilding(r,w,h,pal,eff,kind){
     B+='<polygon points="'+(cx-u*0.32)+','+(cy-u*0.18)+' '+(cx-u*0.25)+','+(cy-u*0.32)+' '+(cx-u*0.18)+','+(cy-u*0.18)+'" fill="'+c1+'"'+st+'/>';
     B+='<rect x="'+(cx+u*0.2)+'" y="'+(cy-u*0.18)+'" width="'+(u*0.1)+'" height="'+(u*0.44)+'" fill="'+c0+'"'+st+'/>';
     B+='<polygon points="'+(cx+u*0.18)+','+(cy-u*0.18)+' '+(cx+u*0.25)+','+(cy-u*0.32)+' '+(cx+u*0.32)+','+(cy-u*0.18)+'" fill="'+c1+'"'+st+'/>';
-    B+='<rect x="'+(cx-u*0.2)+'" y="'+(cy-u*0.06)+'" width="'+(u*0.4)+'" height="'+(u*0.32)+'" fill="'+cL+'"'+st+'/>';
+    B+='<rect x="'+(cx-u*0.2)+'" y="'+(cy-u*0.06)+'" width="'+(u*0.4)+'" height="'+(u*0.32)+'" fill="'+rGrad(cL,shade(cL,-20))+'"'+st+'/>';
     for(var cr=0;cr<5;cr++)B+='<rect x="'+(cx-u*0.2+cr*u*0.08)+'" y="'+(cy-u*0.11)+'" width="'+(u*0.04)+'" height="'+(u*0.05)+'" fill="'+cL+'"'+st+'/>';
     B+='<rect x="'+(cx-u*0.07)+'" y="'+(cy-u*0.3)+'" width="'+(u*0.14)+'" height="'+(u*0.56)+'" fill="'+c0+'"'+st+'/>';
     B+='<polygon points="'+(cx-u*0.09)+','+(cy-u*0.3)+' '+cx+','+(cy-u*0.44)+' '+(cx+u*0.09)+','+(cy-u*0.3)+'" fill="'+c1+'"'+st+'/>';
@@ -1963,14 +1986,14 @@ function drawBuilding(r,w,h,pal,eff,kind){
     B+='<rect x="'+(cx+u*0.18)+'" y="'+(cy-u*0.02)+'" width="'+(u*0.08)+'" height="'+(u*0.3)+'" fill="'+c0+'"'+st+'/>';
     B+='<path d="M'+(cx+u*0.18)+','+(cy-u*0.02)+' A'+(u*0.04)+' '+(u*0.04)+' 0 0 1 '+(cx+u*0.26)+','+(cy-u*0.02)+'" fill="'+c1+'"'+st+'/>';
     B+='<rect x="'+(cx-u*0.2)+'" y="'+(cy-u*0.04)+'" width="'+(u*0.4)+'" height="'+(u*0.3)+'" fill="'+cL+'"'+st+'/>';
-    B+='<path d="M'+(cx-u*0.2)+','+(cy-u*0.04)+' A'+(u*0.2)+' '+(u*0.2)+' 0 0 1 '+(cx+u*0.2)+','+(cy-u*0.04)+'" fill="'+c1+'"'+st+'/>';
+    B+='<path d="M'+(cx-u*0.2)+','+(cy-u*0.04)+' A'+(u*0.2)+' '+(u*0.2)+' 0 0 1 '+(cx+u*0.2)+','+(cy-u*0.04)+'" fill="'+rGrad(c1,shade(c1,-25))+'"'+st+'/>';
     B+='<path d="M'+cx+','+(cy-u*0.24)+' L'+cx+','+(cy-u*0.36)+'" stroke="'+(eff.stroke||c0)+'" stroke-width="'+(u*0.01)+'"/>';
     B+='<path d="M0,-9 A9,9 0 1,0 0,9 A7,7 0 1,1 0,-9 Z" fill="'+c2+'" transform="translate('+cx+' '+(cy-u*0.4)+') scale('+(u*0.004).toFixed(2)+')"/>';
     B+='<path d="M'+(cx-u*0.05)+','+(cy+u*0.26)+' L'+(cx-u*0.05)+','+(cy+u*0.08)+' Q'+cx+','+(cy)+' '+(cx+u*0.05)+','+(cy+u*0.08)+' L'+(cx+u*0.05)+','+(cy+u*0.26)+' Z" fill="'+c0+'"'+st+'/>';
     B+='<rect x="'+(cx-u*0.15)+'" y="'+(cy+u*0.04)+'" width="'+(u*0.05)+'" height="'+(u*0.07)+'" fill="'+c2+'"/><rect x="'+(cx+u*0.1)+'" y="'+(cy+u*0.04)+'" width="'+(u*0.05)+'" height="'+(u*0.07)+'" fill="'+c2+'"/>';
   }else if(kind==="mercusuar"){
     B+='<ellipse cx="'+cx+'" cy="'+(cy+u*0.28)+'" rx="'+(u*0.2)+'" ry="'+(u*0.05)+'" fill="'+c0+'" opacity="0.6"/>';
-    B+='<path d="M'+(cx-u*0.16)+','+(cy+u*0.26)+' L'+(cx-u*0.09)+','+(cy-u*0.24)+' L'+(cx+u*0.09)+','+(cy-u*0.24)+' L'+(cx+u*0.16)+','+(cy+u*0.26)+' Z" fill="'+cL+'"'+st+'/>';
+    B+='<path d="M'+(cx-u*0.16)+','+(cy+u*0.26)+' L'+(cx-u*0.09)+','+(cy-u*0.24)+' L'+(cx+u*0.09)+','+(cy-u*0.24)+' L'+(cx+u*0.16)+','+(cy+u*0.26)+' Z" fill="'+rGrad(cL,shade(cL,-20))+'"'+st+'/>';
     B+='<path d="M'+(cx-u*0.135)+','+(cy+u*0.1)+' L'+(cx-u*0.11)+','+(cy-u*0.06)+' L'+(cx+u*0.11)+','+(cy-u*0.06)+' L'+(cx+u*0.135)+','+(cy+u*0.1)+' Z" fill="'+c1+'"/>';
     B+='<path d="M'+(cx-u*0.12)+','+(cy-u*0.1)+' L'+(cx-u*0.095)+','+(cy-u*0.24)+' L'+(cx+u*0.095)+','+(cy-u*0.24)+' L'+(cx+u*0.12)+','+(cy-u*0.1)+'" fill="'+c0+'" opacity="0.85"/>';
     B+='<rect x="'+(cx-u*0.11)+'" y="'+(cy-u*0.32)+'" width="'+(u*0.22)+'" height="'+(u*0.09)+'" rx="'+(u*0.02)+'" fill="'+c0+'"'+st+'/>';
@@ -1988,10 +2011,10 @@ function drawNature(r,w,h,pal,eff,kind){
   var st=eff.stroke?' stroke="'+eff.stroke+'" stroke-width="'+sw.toFixed(1)+'" stroke-linejoin="round" stroke-linecap="round"':'';
   var B="";
   if(kind==="api"){
-    B+='<path d="M'+cx+','+(cy-u*0.26)+' C'+(cx+u*0.14)+','+(cy-u*0.08)+' '+(cx+u*0.16)+','+(cy+u*0.08)+' '+(cx+u*0.1)+','+(cy+u*0.16)+' C'+(cx+u*0.04)+','+(cy+u*0.22)+' '+(cx-u*0.1)+','+(cy+u*0.2)+' '+(cx-u*0.13)+','+(cy+u*0.1)+' C'+(cx-u*0.16)+','+(cy)+' '+(cx-u*0.1)+','+(cy-u*0.12)+' '+cx+','+(cy-u*0.26)+' Z" fill="'+c1+'"'+st+'/>';
+    B+='<path d="M'+cx+','+(cy-u*0.26)+' C'+(cx+u*0.14)+','+(cy-u*0.08)+' '+(cx+u*0.16)+','+(cy+u*0.08)+' '+(cx+u*0.1)+','+(cy+u*0.16)+' C'+(cx+u*0.04)+','+(cy+u*0.22)+' '+(cx-u*0.1)+','+(cy+u*0.2)+' '+(cx-u*0.13)+','+(cy+u*0.1)+' C'+(cx-u*0.16)+','+(cy)+' '+(cx-u*0.1)+','+(cy-u*0.12)+' '+cx+','+(cy-u*0.26)+' Z" fill="'+rGrad(c1,shade(c1,-20))+'"'+st+'/>';
     B+='<path d="M'+cx+','+(cy-u*0.1)+' C'+(cx+u*0.07)+','+(cy)+' '+(cx+u*0.08)+','+(cy+u*0.08)+' '+(cx+u*0.03)+','+(cy+u*0.13)+' C'+(cx-u*0.02)+','+(cy+u*0.16)+' '+(cx-u*0.08)+','+(cy+u*0.1)+' '+(cx-u*0.06)+','+(cy+u*0.02)+' C'+(cx-u*0.04)+','+(cy-u*0.04)+' '+(cx-u*0.02)+','+(cy-u*0.06)+' '+cx+','+(cy-u*0.1)+' Z" fill="'+c2+'"/>';
   }else if(kind==="daun"){
-    B+='<path d="M'+cx+','+(cy-u*0.24)+' C'+(cx+u*0.18)+','+(cy-u*0.1)+' '+(cx+u*0.16)+','+(cy+u*0.14)+' '+cx+','+(cy+u*0.24)+' C'+(cx-u*0.16)+','+(cy+u*0.12)+' '+(cx-u*0.18)+','+(cy-u*0.12)+' '+cx+','+(cy-u*0.24)+' Z" fill="'+c0+'"'+st+'/>';
+    B+='<path d="M'+cx+','+(cy-u*0.24)+' C'+(cx+u*0.18)+','+(cy-u*0.1)+' '+(cx+u*0.16)+','+(cy+u*0.14)+' '+cx+','+(cy+u*0.24)+' C'+(cx-u*0.16)+','+(cy+u*0.12)+' '+(cx-u*0.18)+','+(cy-u*0.12)+' '+cx+','+(cy-u*0.24)+' Z" fill="'+rGrad(c0,shade(c0,-30))+'"'+st+'/>';
     B+='<path d="M'+cx+','+(cy-u*0.2)+' L'+cx+','+(cy+u*0.22)+'" stroke="'+cL+'" stroke-width="'+(u*0.01)+'"/>';
     B+='<path d="M'+cx+','+(cy+u*0.26)+' Q'+cx+','+(cy+u*0.3)+' '+(cx+u*0.03)+','+(cy+u*0.3)+'" fill="none" stroke="'+c0+'" stroke-width="'+(u*0.012)+'"/>';
   }else if(kind==="pelangi"){
@@ -1999,17 +2022,17 @@ function drawNature(r,w,h,pal,eff,kind){
     for(var pr=0;pr<4;pr++){var rr=u*(0.26-pr*0.045);B+='<path d="M'+(cx-rr)+','+(cy+u*0.1)+' A'+rr+' '+rr+' 0 0 1 '+(cx+rr)+','+(cy+u*0.1)+'" fill="none" stroke="'+cols[pr]+'" stroke-width="'+(u*0.04)+'" stroke-linecap="round"/>';}
     B+='<ellipse cx="'+(cx-u*0.26)+'" cy="'+(cy+u*0.12)+'" rx="'+(u*0.07)+'" ry="'+(u*0.03)+'" fill="'+cL+'"/><ellipse cx="'+(cx+u*0.26)+'" cy="'+(cy+u*0.12)+'" rx="'+(u*0.07)+'" ry="'+(u*0.03)+'" fill="'+cL+'"/>';
   }else if(kind==="bintanglaut"){
-    B+='<polygon points="'+star8(cx,cy,u*0.24,u*0.1,0.3)+'" fill="'+c1+'"'+st+'/>';
+    B+='<polygon points="'+star8(cx,cy,u*0.24,u*0.1,0.3)+'" fill="'+rGrad(c1,shade(c1,-25))+'"'+st+'/>';
     B+='<polygon points="'+star8(cx,cy,u*0.12,u*0.05,0.3)+'" fill="'+c2+'"/>';
     B+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(u*0.02)+'" fill="'+cL+'"/>';
   }else if(kind==="petir"){
-    B+='<ellipse cx="'+cx+'" cy="'+(cy-u*0.2)+'" rx="'+(u*0.16)+'" ry="'+(u*0.07)+'" fill="'+cL+'"'+st+'/>';
+    B+='<ellipse cx="'+cx+'" cy="'+(cy-u*0.2)+'" rx="'+(u*0.16)+'" ry="'+(u*0.07)+'" fill="'+rGrad(cL,shade(cL,-15))+'"'+st+'/>';
     B+='<ellipse cx="'+(cx-u*0.1)+'" cy="'+(cy-u*0.16)+'" rx="'+(u*0.09)+'" ry="'+(u*0.05)+'" fill="'+cL+'"/>';
     B+='<polygon points="'+(cx+u*0.03)+','+(cy-u*0.16)+' '+(cx-u*0.06)+','+(cy+u*0.08)+' '+(cx+u*0.01)+','+(cy+u*0.08)+' '+(cx-u*0.03)+','+(cy+u*0.28)+' '+(cx+u*0.1)+','+(cy-u*0.02)+' '+(cx+u*0.03)+','+(cy-u*0.02)+'" fill="'+c2+'"'+st+'/>';
     B+='<path d="M'+(cx-u*0.12)+','+(cy+u*0.14)+' l-6,16 M'+(cx+u*0.12)+','+(cy+u*0.1)+' l-6,16" stroke="'+cL+'" stroke-width="3" opacity="0.6" stroke-linecap="round"/>';
   }else if(kind==="kaktus"){
     B+='<ellipse cx="'+cx+'" cy="'+(cy+u*0.3)+'" rx="'+(u*0.3)+'" ry="'+(u*0.045)+'" fill="'+c0+'" opacity="0.25"/>';
-    B+='<rect x="'+(cx-u*0.055)+'" y="'+(cy-u*0.2)+'" width="'+(u*0.11)+'" height="'+(u*0.42)+'" rx="'+(u*0.05)+'" fill="'+c0+'"'+st+'/>';
+    B+='<rect x="'+(cx-u*0.055)+'" y="'+(cy-u*0.2)+'" width="'+(u*0.11)+'" height="'+(u*0.42)+'" rx="'+(u*0.05)+'" fill="'+rGrad(c0,shade(c0,-30))+'"'+st+'/>';
     B+='<path d="M'+(cx-u*0.05)+','+(cy+u*0.02)+' L'+(cx-u*0.16)+','+(cy+u*0.02)+' L'+(cx-u*0.16)+','+(cy-u*0.1)+'" fill="none" stroke="'+c0+'" stroke-width="'+(u*0.05)+'" stroke-linecap="round"/>';
     B+='<path d="M'+(cx+u*0.05)+','+(cy-u*0.06)+' L'+(cx+u*0.16)+','+(cy-u*0.06)+' L'+(cx+u*0.16)+','+(cy-u*0.16)+'" fill="none" stroke="'+c0+'" stroke-width="'+(u*0.05)+'" stroke-linecap="round"/>';
     B+='<circle cx="'+(cx-u*0.02)+'" cy="'+(cy-u*0.05)+'" r="'+(u*0.008)+'" fill="'+cL+'"/><circle cx="'+(cx+u*0.03)+'" cy="'+(cy+u*0.08)+'" r="'+(u*0.008)+'" fill="'+cL+'"/><circle cx="'+(cx-u*0.14)+'" cy="'+(cy-u*0.05)+'" r="'+(u*0.007)+'" fill="'+cL+'"/>';
@@ -2019,7 +2042,7 @@ function drawNature(r,w,h,pal,eff,kind){
 }
 
 /* ---------- Prompt scene drawing ---------- */
-function drawSubject(subj,r,w,h,pal,eff,label){
+function drawSubject(subj,r,w,h,pal,eff,label,tm){
   var u=Math.min(w,h),cx=w/2,cy=h/2;
   var c0=pal[0],c1=pal[1%pal.length],c2=pal[2%pal.length],c3=pal[3%pal.length],cLast=pal[pal.length-1];
   var sw=eff.thick?u*0.014:(eff.thin?u*0.004:u*0.008);
@@ -2030,19 +2053,62 @@ function drawSubject(subj,r,w,h,pal,eff,label){
     return '<path d="'+wavePath(r,w,h*0.78,h*0.05,w*0.4)+' L'+w+','+h+' L0,'+h+' Z" fill="'+col1+'"/>'
           +'<path d="'+wavePath(r,w,h*0.88,h*0.04,w*0.35)+' L'+w+','+h+' L0,'+h+' Z" fill="'+col2+'"/>';
   }
+  function sunAt(x,y,rad,col){
+    var s='<circle cx="'+x+'" cy="'+y+'" r="'+(rad*1.9)+'" fill="'+col+'" opacity="0.18"/>';
+    for(var k=0;k<8;k++){var a=k/8*Math.PI*2;s+='<polygon points="'+(x+Math.cos(a)*rad*1.25).toFixed(0)+','+(y+Math.sin(a)*rad*1.25).toFixed(0)+' '+(x+Math.cos(a+0.12)*rad*1.75).toFixed(0)+','+(y+Math.sin(a+0.12)*rad*1.75).toFixed(0)+' '+(x+Math.cos(a-0.12)*rad*1.75).toFixed(0)+','+(y+Math.sin(a-0.12)*rad*1.75).toFixed(0)+'" fill="'+col+'" opacity="0.85"/>';}
+    return s+'<circle cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="'+col+'"/>';
+  }
+  function moonAt(x,y,rad){
+    return '<circle cx="'+x+'" cy="'+y+'" r="'+(rad*1.9)+'" fill="#f4f1de" opacity="0.18"/>'
+      +'<circle cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="#f4f1de"/>'
+      +'<circle cx="'+(x+rad*0.3)+'" cy="'+(y-rad*0.2)+'" r="'+(rad*0.12)+'" fill="#d8d2b8" opacity="0.7"/><circle cx="'+(x-rad*0.25)+'" cy="'+(y+rad*0.25)+'" r="'+(rad*0.09)+'" fill="#d8d2b8" opacity="0.7"/>';
+  }
+  /* Benda langit milik subjek yang sadar waktu: bila waktu disebut eksplisit dan latar
+     transparan/minimal, timeOverlay yang menggambar satu-satunya benda langit (jangan ganda);
+     bila waktunya malam, gambar bulan, bukan matahari siang. Bila waktu tak disebut, tetap matahari. */
+  function subjSun(x,y,rad,col){
+    if(tm&&(TRANSPARENT_BG||eff.minimal))return "";
+    if(tm==="malam")return moonAt(x,y,rad);
+    return sunAt(x,y,rad,col);
+  }
+  function subjDisc(x,y,rad,col){
+    if(tm&&(TRANSPARENT_BG||eff.minimal))return "";
+    if(tm==="malam")return '<circle cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="#f4f1de"'+st+'/>';
+    return '<circle cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="'+col+'"'+st+'/>';
+  }
   function backdrop(){
     if(eff.minimal||TRANSPARENT_BG)return "";
-    var s='<circle cx="'+cx+'" cy="'+(cy-u*0.03)+'" r="'+(u*0.36)+'" fill="'+c3+'" opacity="'+(eff.soft?0.4:0.55)+'"/>';
+    var s="";
+    if(tm==="malam"){
+      s+='<rect width="'+w+'" height="'+h+'" fill="'+vGrad("#22345e","#0b1526")+'"/>';
+      s+=stars(10,0.5);
+      s+='<circle cx="'+(w*0.85)+'" cy="'+(h*0.14)+'" r="'+(u*0.075)+'" fill="#f4f1de" opacity="0.25"/>';
+      s+='<circle cx="'+(w*0.85)+'" cy="'+(h*0.14)+'" r="'+(u*0.055)+'" fill="#f4f1de"/>';
+      s+='<circle cx="'+(w*0.85+u*0.02)+'" cy="'+(h*0.14-u*0.01)+'" r="'+(u*0.008)+'" fill="#d8d2b8" opacity="0.7"/><circle cx="'+(w*0.85-u*0.018)+'" cy="'+(h*0.14+u*0.018)+'" r="'+(u*0.006)+'" fill="#d8d2b8" opacity="0.7"/>';
+      return s+hills(shade(c2,-70),shade(c1,-70));
+    }
+    if(tm==="senja"||tm==="sore"){
+      s+='<rect width="'+w+'" height="'+h+'" fill="'+vGrad("#ffd194","#ff7e5f")+'"/>';
+      s+=sunAt(w*0.5,h*0.3,u*0.085,c1);
+      s+=clouds(2);
+      return s+hills(shade(c2,-30),shade(c1,-30));
+    }
+    s+='<rect width="'+w+'" height="'+h+'" fill="'+vGrad(shade(cLast,26),c3)+'"/>';
+    s+=sunAt(w*0.85,h*0.14,u*0.055,c2);
+    s+='<circle cx="'+cx+'" cy="'+(cy-u*0.03)+'" r="'+(u*0.36)+'" fill="'+c3+'" opacity="'+(eff.soft?0.3:0.4)+'"/>';
+    s+=clouds(2);
     if(eff.soft){for(var k=0;k<5;k++)s+='<path d="'+blobPath(r,r.n(w*0.2,w*0.8),r.n(h*0.25,h*0.75),r.n(u*0.1,u*0.22),0.4)+'" fill="'+r.pick(pal)+'" opacity="0.3"/>';}
     return s+hills(c2,c1);
   }
+  function meadow(){if(eff.minimal||TRANSPARENT_BG)return "";return grassStr(r,w,cy,u,c0,c1,c2);}
+  function seaweed(){if(eff.minimal||TRANSPARENT_BG)return "";return seaweedStr(r,w,h,u,c0);}
   function ground(){return '<ellipse cx="'+cx+'" cy="'+(cy+u*0.3)+'" rx="'+(u*0.34)+'" ry="'+(u*0.05)+'" fill="'+c0+'" opacity="0.25"/>';}
   function stars(n,area){var s="";for(var k=0;k<n;k++){var sx=r.n(w*0.06,w*0.94),sy=r.n(h*0.05,(area||0.55)*h);s+='<polygon points="'+star8(sx,sy,r.n(u*0.012,u*0.03),r.n(u*0.005,u*0.012),0.4)+'" fill="'+c2+'"/>';}return s;}
   function clouds(n){var s="";for(var k=0;k<n;k++){var qx=r.n(w*0.12,w*0.88),qy=r.n(h*0.1,h*0.3),qs=r.n(u*0.05,u*0.1);
-    s+='<g fill="'+cLast+'" opacity="0.9"><ellipse cx="'+qx.toFixed(0)+'" cy="'+qy.toFixed(0)+'" rx="'+qs.toFixed(0)+'" ry="'+(qs*0.45).toFixed(0)+'"/><ellipse cx="'+(qx+qs*0.5).toFixed(0)+'" cy="'+(qy-qs*0.25).toFixed(0)+'" rx="'+(qs*0.6).toFixed(0)+'" ry="'+(qs*0.4).toFixed(0)+'"/></g>';}return s;}
-  function flowerAt(fx,fy,pr,pc){var s="";for(var p=0;p<6;p++)s+='<ellipse cx="'+fx.toFixed(0)+'" cy="'+fy.toFixed(0)+'" rx="'+(pr*0.45).toFixed(0)+'" ry="'+pr.toFixed(0)+'" fill="'+pc+'"'+st+' transform="rotate('+(p*60)+' '+fx.toFixed(0)+' '+fy.toFixed(0)+') translate(0 '+(-pr).toFixed(0)+')"/>';
+    s+='<g fill="'+cLast+'" opacity="0.9"><ellipse cx="'+qx.toFixed(0)+'" cy="'+qy.toFixed(0)+'" rx="'+qs.toFixed(0)+'" ry="'+(qs*0.45).toFixed(0)+'"/><ellipse cx="'+(qx+qs*0.5).toFixed(0)+'" cy="'+(qy-qs*0.25).toFixed(0)+'" rx="'+(qs*0.6).toFixed(0)+'" ry="'+(qs*0.4).toFixed(0)+'"/><ellipse cx="'+(qx-qs*0.35).toFixed(0)+'" cy="'+(qy-qs*0.3).toFixed(0)+'" rx="'+(qs*0.5).toFixed(0)+'" ry="'+(qs*0.38).toFixed(0)+'"/></g>';}return s;}
+  function flowerAt(fx,fy,pr,pc){var s="";var pg=rGrad(pc,shade(pc,-25));for(var p=0;p<6;p++)s+='<ellipse cx="'+fx.toFixed(0)+'" cy="'+fy.toFixed(0)+'" rx="'+(pr*0.45).toFixed(0)+'" ry="'+pr.toFixed(0)+'" fill="'+pg+'"'+st+' transform="rotate('+(p*60)+' '+fx.toFixed(0)+' '+fy.toFixed(0)+') translate(0 '+(-pr).toFixed(0)+')"/>';
     return s+'<circle cx="'+fx.toFixed(0)+'" cy="'+fy.toFixed(0)+'" r="'+(pr*0.42).toFixed(0)+'" fill="'+c1+'"'+st+'/>'}
-  function treeAt(tx,ty,s,col){return '<g transform="translate('+tx.toFixed(0)+' '+ty.toFixed(0)+') scale('+s+')"><rect x="-8" y="-60" width="16" height="62" fill="'+c0+'"'+st+'/><circle cx="0" cy="-95" r="42" fill="'+col+'"'+st+'/><circle cx="-32" cy="-70" r="28" fill="'+col+'"'+st+'/><circle cx="32" cy="-70" r="28" fill="'+col+'"'+st+'/></g>';}
+  function treeAt(tx,ty,s,col){var tg=rGrad(col,shade(col,-30));return '<g transform="translate('+tx.toFixed(0)+' '+ty.toFixed(0)+') scale('+s+')"><rect x="-8" y="-60" width="16" height="62" fill="'+c0+'"'+st+'/><circle cx="0" cy="-95" r="42" fill="'+tg+'"'+st+'/><circle cx="-32" cy="-70" r="28" fill="'+tg+'"'+st+'/><circle cx="32" cy="-70" r="28" fill="'+tg+'"'+st+'/></g>';}
 
   function star5(sx,sy,R,col,extra){
       var pts="";for(var k=0;k<10;k++){var a=-Math.PI/2+k*Math.PI/5;var rad=k%2?R*0.48:R;pts+=(sx+Math.cos(a)*rad).toFixed(1)+","+(sy+Math.sin(a)*rad).toFixed(1)+" ";}
@@ -2059,13 +2125,13 @@ function drawSubject(subj,r,w,h,pal,eff,label){
       var headCol=c0,muzzle=cLast;
       if(subj==="panda"){headCol=cLast;}
       if(subj==="rubah"){headCol=c1;}
-      B=backdrop()+ground();
+      B=backdrop()+ground()+meadow();
       if(subj==="singa"){
         B+='<circle cx="'+cx+'" cy="'+(cy-u*0.04)+'" r="'+(u*0.21)+'" fill="'+c1+'"'+st+'/>';
         for(var mg=0;mg<12;mg++){var ma=mg/12*Math.PI*2;B+='<circle cx="'+(cx+Math.cos(ma)*u*0.19).toFixed(0)+'" cy="'+(cy-u*0.04+Math.sin(ma)*u*0.19).toFixed(0)+'" r="'+(u*0.05)+'" fill="'+c1+'"'+st+'/>';
         }
       }
-      B+='<ellipse cx="'+cx+'" cy="'+(cy+u*0.22)+'" rx="'+(u*0.13)+'" ry="'+(u*0.1)+'" fill="'+c0+'"'+st+op+'/>';
+      B+='<ellipse cx="'+cx+'" cy="'+(cy+u*0.22)+'" rx="'+(u*0.13)+'" ry="'+(u*0.1)+'" fill="'+rGrad(c0,shade(c0,-30))+'"'+st+op+'/>';
       /* telinga */
       if(subj==="kelinci"){
         B+='<ellipse cx="'+(cx-u*0.07)+'" cy="'+(cy-u*0.3)+'" rx="'+(u*0.035)+'" ry="'+(u*0.13)+'" fill="'+headCol+'"'+st+'/><ellipse cx="'+(cx+u*0.07)+'" cy="'+(cy-u*0.3)+'" rx="'+(u*0.035)+'" ry="'+(u*0.13)+'" fill="'+headCol+'"'+st+'/>'
@@ -2085,7 +2151,7 @@ function drawSubject(subj,r,w,h,pal,eff,label){
       }else if(subj==="singa"){
         B+='<circle cx="'+(cx-u*0.1)+'" cy="'+(cy-u*0.15)+'" r="'+(u*0.032)+'" fill="'+c0+'"'+st+'/><circle cx="'+(cx+u*0.1)+'" cy="'+(cy-u*0.15)+'" r="'+(u*0.032)+'" fill="'+c0+'"'+st+'/>';
       }
-      B+='<circle cx="'+cx+'" cy="'+(cy-u*0.04)+'" r="'+(u*0.145)+'" fill="'+headCol+'"'+st+op+'/>';
+      B+='<circle cx="'+cx+'" cy="'+(cy-u*0.04)+'" r="'+(u*0.145)+'" fill="'+rGrad(headCol,shade(headCol,-30))+'"'+st+op+'/>';
       if(subj==="panda"){
         B+='<ellipse cx="'+(cx-u*0.055)+'" cy="'+(cy-u*0.07)+'" rx="'+(u*0.032)+'" ry="'+(u*0.042)+'" fill="#2b2b2b" transform="rotate(-18 '+(cx-u*0.055)+' '+(cy-u*0.07)+')"/><ellipse cx="'+(cx+u*0.055)+'" cy="'+(cy-u*0.07)+'" rx="'+(u*0.032)+'" ry="'+(u*0.042)+'" fill="#2b2b2b" transform="rotate(18 '+(cx+u*0.055)+' '+(cy-u*0.07)+')"/>';
       }
@@ -2094,6 +2160,7 @@ function drawSubject(subj,r,w,h,pal,eff,label){
       if(subj==="koala")B+='<ellipse cx="'+cx+'" cy="'+(cy-u*0.03)+'" rx="'+(u*0.032)+'" ry="'+(u*0.05)+'" fill="'+(eff.stroke||"#3a3a3a")+'"/>';
       B+='<ellipse cx="'+cx+'" cy="'+(cy+u*0.03)+'" rx="'+(u*0.06)+'" ry="'+(u*0.042)+'" fill="'+muzzle+'" opacity="0.9"/>'
         +'<circle cx="'+(cx-u*0.05)+'" cy="'+(cy-u*0.07)+'" r="'+(u*0.013)+'" fill="'+(eff.stroke||"#161616")+'"/><circle cx="'+(cx+u*0.05)+'" cy="'+(cy-u*0.07)+'" r="'+(u*0.013)+'" fill="'+(eff.stroke||"#161616")+'"/>'
+        +eyeHi(cx-u*0.046,cy-u*0.074,u*0.004)+eyeHi(cx+u*0.054,cy-u*0.074,u*0.004)+blush(cx-u*0.095,cy-u*0.01,cx+u*0.095,cy-u*0.01,u*0.02)
         +'<ellipse cx="'+cx+'" cy="'+(cy+u*0.015)+'" rx="'+(u*0.018)+'" ry="'+(u*0.012)+'" fill="'+(subj==="kelinci"?c1:(eff.stroke||"#161616"))+'"/>'
         +'<path d="M'+cx+','+(cy+u*0.028)+' Q'+cx+','+(cy+u*0.05)+' '+(cx-u*0.025)+','+(cy+u*0.05)+' M'+cx+','+(cy+u*0.028)+' Q'+cx+','+(cy+u*0.05)+' '+(cx+u*0.025)+','+(cy+u*0.05)+'" fill="none" stroke="'+(eff.stroke||"#161616")+'" stroke-width="'+(u*0.006)+'"/>';
       if(subj==="kelinci")B+='<rect x="'+(cx-u*0.016)+'" y="'+(cy+u*0.045)+'" width="'+(u*0.032)+'" height="'+(u*0.026)+'" fill="#ffffff" stroke="'+(eff.stroke||"#161616")+'" stroke-width="'+(u*0.004)+'"/>';
@@ -2106,7 +2173,7 @@ function drawSubject(subj,r,w,h,pal,eff,label){
      /* ---------- Mamalia (tampak samping) ---------- */
      var SIDE=["kuda","sapi","kambing","domba","babi","zebra","jerapah","rusa","kanguru","serigala","harimau","unicorn","tupai","unta","badak","kudanil"];
      if(SIDE.indexOf(subj)>=0){
-      B=backdrop()+ground();
+      B=backdrop()+ground()+meadow();
       var bodyCol=c0;
       if(subj==="babi")bodyCol=c1; if(subj==="domba")bodyCol=cLast; if(subj==="zebra")bodyCol=cLast;
       if(subj==="jerapah"){
@@ -2121,7 +2188,7 @@ function drawSubject(subj,r,w,h,pal,eff,label){
         return B;
       }
       B+='<rect x="'+(cx-u*0.13)+'" y="'+(cy+u*0.16)+'" width="'+(u*0.045)+'" height="'+(u*0.15)+'" fill="'+bodyCol+'"'+st+'/><rect x="'+(cx+u*0.09)+'" y="'+(cy+u*0.16)+'" width="'+(u*0.045)+'" height="'+(u*0.15)+'" fill="'+bodyCol+'"'+st+'/>'
-        +'<ellipse cx="'+cx+'" cy="'+(cy+u*0.06)+'" rx="'+(u*0.2)+'" ry="'+(u*0.12)+'" fill="'+bodyCol+'"'+st+op+'/>';
+        +'<ellipse cx="'+cx+'" cy="'+(cy+u*0.06)+'" rx="'+(u*0.2)+'" ry="'+(u*0.12)+'" fill="'+rGrad(bodyCol,shade(bodyCol,-30))+'"'+st+op+'/>';
       if(subj==="zebra"||subj==="harimau"){
         for(var stp=0;stp<4;stp++){var sx2=cx-u*0.12+stp*u*0.075;B+='<path d="M'+sx2.toFixed(0)+','+(cy-u*0.04)+' Q'+(sx2+u*0.02).toFixed(0)+','+(cy+u*0.05)+' '+sx2.toFixed(0)+','+(cy+u*0.15)+'" fill="none" stroke="'+(eff.stroke||"#222222")+'" stroke-width="'+(u*0.014)+'" opacity="0.75"/>';}
       }
@@ -2153,7 +2220,7 @@ function drawSubject(subj,r,w,h,pal,eff,label){
         return B;
       }
       if(subj==="unta")B+='<path d="M'+(cx+u*0.07)+','+(cy+u*0.05)+' L'+(cx+u*0.16)+','+(cy-u*0.13)+' L'+(cx+u*0.25)+','+(cy-u*0.11)+' L'+(cx+u*0.21)+','+(cy+u*0.06)+' Z" fill="'+bodyCol+'"'+st+'/>';
-      B+='<circle cx="'+hx+'" cy="'+hy+'" r="'+(u*0.085)+'" fill="'+bodyCol+'"'+st+op+'/>';
+      B+='<circle cx="'+hx+'" cy="'+hy+'" r="'+(u*0.085)+'" fill="'+rGrad(bodyCol,shade(bodyCol,-30))+'"'+st+op+'/>';
       if(subj==="rusa"){
         B+='<path d="M'+(hx-u*0.03)+','+(hy-u*0.07)+' Q'+(hx-u*0.09)+','+(hy-u*0.16)+' '+(hx-u*0.06)+','+(hy-u*0.24)+' M'+(hx-u*0.06)+','+(hy-u*0.17)+' L'+(hx-u*0.11)+','+(hy-u*0.19)+' M'+(hx+u*0.03)+','+(hy-u*0.07)+' Q'+(hx+u*0.07)+','+(hy-u*0.16)+' '+(hx+u*0.1)+','+(hy-u*0.22)+' M'+(hx+u*0.07)+','+(hy-u*0.16)+' L'+(hx+u*0.13)+','+(hy-u*0.16)+'" fill="none" stroke="'+c1+'" stroke-width="'+(u*0.011)+'" stroke-linecap="round"/>';
       }else if(subj==="kambing"||subj==="sapi"){
@@ -2173,14 +2240,14 @@ function drawSubject(subj,r,w,h,pal,eff,label){
       }
       if(subj==="badak")B+='<polygon points="'+(hx+u*0.05)+','+(hy-u*0.005)+' '+(hx+u*0.085)+','+(hy-u*0.105)+' '+(hx+u*0.105)+','+(hy+u*0.03)+'" fill="'+cLast+'"'+st+'/><polygon points="'+(hx+u*0.025)+','+(hy-u*0.035)+' '+(hx+u*0.045)+','+(hy-u*0.095)+' '+(hx+u*0.065)+','+(hy-u*0.015)+'" fill="'+cLast+'"'+st+'/>';
       if(subj==="kudanil")B+='<ellipse cx="'+(hx+u*0.045)+'" cy="'+(hy+u*0.05)+'" rx="'+(u*0.072)+'" ry="'+(u*0.046)+'" fill="'+c2+'"'+st+'/><circle cx="'+(hx+u*0.028)+'" cy="'+(hy+u*0.045)+'" r="'+(u*0.008)+'" fill="'+(eff.stroke||"#161616")+'"/><circle cx="'+(hx+u*0.066)+'" cy="'+(hy+u*0.045)+'" r="'+(u*0.008)+'" fill="'+(eff.stroke||"#161616")+'"/>';
-      B+='<circle cx="'+(hx+u*0.01)+'" cy="'+(hy-u*0.02)+'" r="'+(u*0.012)+'" fill="'+cLast+'"/>';
+      B+='<circle cx="'+(hx+u*0.01)+'" cy="'+(hy-u*0.02)+'" r="'+(u*0.012)+'" fill="'+cLast+'"/>'+eyeHi(hx+u*0.014,hy-u*0.024,u*0.004);
       return B;
      }
      if(subj==="kelelawar"){
       B=stars(8,0.6)
-       +'<path d="M'+(cx-u*0.05)+','+(cy-u*0.02)+' Q'+(cx-u*0.2)+','+(cy-u*0.16)+' '+(cx-u*0.36)+','+(cy-u*0.06)+' Q'+(cx-u*0.3)+','+(cy+u*0.02)+' '+(cx-u*0.26)+','+(cy+u*0.1)+' Q'+(cx-u*0.17)+','+(cy+u*0.03)+' '+(cx-u*0.06)+','+(cy+u*0.08)+' Z" fill="'+c0+'"'+st+op+'/>'
-       +'<path d="M'+(cx+u*0.05)+','+(cy-u*0.02)+' Q'+(cx+u*0.2)+','+(cy-u*0.16)+' '+(cx+u*0.36)+','+(cy-u*0.06)+' Q'+(cx+u*0.3)+','+(cy+u*0.02)+' '+(cx+u*0.26)+','+(cy+u*0.1)+' Q'+(cx+u*0.17)+','+(cy+u*0.03)+' '+(cx+u*0.06)+','+(cy+u*0.08)+' Z" fill="'+c0+'"'+st+op+'/>'
-       +'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(u*0.07)+'" ry="'+(u*0.095)+'" fill="'+c0+'"'+st+'/>'
+       +'<path d="M'+(cx-u*0.05)+','+(cy-u*0.02)+' Q'+(cx-u*0.2)+','+(cy-u*0.16)+' '+(cx-u*0.36)+','+(cy-u*0.06)+' Q'+(cx-u*0.3)+','+(cy+u*0.02)+' '+(cx-u*0.26)+','+(cy+u*0.1)+' Q'+(cx-u*0.17)+','+(cy+u*0.03)+' '+(cx-u*0.06)+','+(cy+u*0.08)+' Z" fill="'+rGrad(c0,shade(c0,-30))+'"'+st+op+'/>'
+       +'<path d="M'+(cx+u*0.05)+','+(cy-u*0.02)+' Q'+(cx+u*0.2)+','+(cy-u*0.16)+' '+(cx+u*0.36)+','+(cy-u*0.06)+' Q'+(cx+u*0.3)+','+(cy+u*0.02)+' '+(cx+u*0.26)+','+(cy+u*0.1)+' Q'+(cx+u*0.17)+','+(cy+u*0.03)+' '+(cx+u*0.06)+','+(cy+u*0.08)+' Z" fill="'+rGrad(c0,shade(c0,-30))+'"'+st+op+'/>'
+       +'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(u*0.07)+'" ry="'+(u*0.095)+'" fill="'+rGrad(c0,shade(c0,-30))+'"'+st+'/>'
        +'<polygon points="'+(cx-u*0.05)+','+(cy-u*0.07)+' '+(cx-u*0.04)+','+(cy-u*0.14)+' '+(cx-u*0.01)+','+(cy-u*0.09)+'" fill="'+c0+'"'+st+'/><polygon points="'+(cx+u*0.05)+','+(cy-u*0.07)+' '+(cx+u*0.04)+','+(cy-u*0.14)+' '+(cx+u*0.01)+','+(cy-u*0.09)+'" fill="'+c0+'"'+st+'/>'
        +'<circle cx="'+(cx-u*0.025)+'" cy="'+(cy-u*0.03)+'" r="'+(u*0.011)+'" fill="'+c2+'"/><circle cx="'+(cx+u*0.025)+'" cy="'+(cy-u*0.03)+'" r="'+(u*0.011)+'" fill="'+c2+'"/>'+hills(c1,c2);
       return B;
@@ -2188,7 +2255,7 @@ function drawSubject(subj,r,w,h,pal,eff,label){
      /* ---------- Unggas ---------- */
      if(["bebek","ayam","penguin","burunghantu","elang","merak","flamingo","angsa","merpati","kakaktua"].indexOf(subj)>=0){
       if(subj==="penguin"){
-        B='<circle cx="'+(w*0.8)+'" cy="'+(h*0.15)+'" r="'+(u*0.05)+'" fill="'+c2+'"/>'+hills(c3,c2)
+        B=subjDisc(w*0.8,h*0.15,u*0.05,c2)+hills(c3,c2)
          +'<ellipse cx="'+cx+'" cy="'+(cy+u*0.05)+'" rx="'+(u*0.13)+'" ry="'+(u*0.24)+'" fill="'+c0+'"'+st+op+'/>'
          +'<ellipse cx="'+cx+'" cy="'+(cy+u*0.09)+'" rx="'+(u*0.085)+'" ry="'+(u*0.17)+'" fill="'+cLast+'"/>'
          +'<ellipse cx="'+(cx-u*0.14)+'" cy="'+(cy+u*0.02)+'" rx="'+(u*0.03)+'" ry="'+(u*0.1)+'" fill="'+c0+'"'+st+' transform="rotate(14 '+(cx-u*0.14)+' '+(cy+u*0.02)+')"/><ellipse cx="'+(cx+u*0.14)+'" cy="'+(cy+u*0.02)+'" rx="'+(u*0.03)+'" ry="'+(u*0.1)+'" fill="'+c0+'"'+st+' transform="rotate(-14 '+(cx+u*0.14)+' '+(cy+u*0.02)+')"/>'
@@ -2200,12 +2267,12 @@ function drawSubject(subj,r,w,h,pal,eff,label){
       if(subj==="burunghantu"){
         B=stars(8,0.5)
          +'<path d="M'+(w*0.1)+','+(cy+u*0.28)+' L'+(w*0.9)+','+(cy+u*0.28)+'" stroke="'+c0+'" stroke-width="'+(u*0.025)+'" stroke-linecap="round"/>'
-         +'<ellipse cx="'+cx+'" cy="'+(cy+u*0.02)+'" rx="'+(u*0.14)+'" ry="'+(u*0.19)+'" fill="'+c0+'"'+st+op+'/>'
+         +'<ellipse cx="'+cx+'" cy="'+(cy+u*0.02)+'" rx="'+(u*0.14)+'" ry="'+(u*0.19)+'" fill="'+rGrad(c0,shade(c0,-30))+'"'+st+op+'/>'
          +'<polygon points="'+(cx-u*0.12)+','+(cy-u*0.12)+' '+(cx-u*0.1)+','+(cy-u*0.22)+' '+(cx-u*0.04)+','+(cy-u*0.15)+'" fill="'+c0+'"'+st+'/><polygon points="'+(cx+u*0.12)+','+(cy-u*0.12)+' '+(cx+u*0.1)+','+(cy-u*0.22)+' '+(cx+u*0.04)+','+(cy-u*0.15)+'" fill="'+c0+'"'+st+'/>'
          +'<circle cx="'+(cx-u*0.055)+'" cy="'+(cy-u*0.06)+'" r="'+(u*0.042)+'" fill="'+cLast+'"/><circle cx="'+(cx+u*0.055)+'" cy="'+(cy-u*0.06)+'" r="'+(u*0.042)+'" fill="'+cLast+'"/>'
          +'<circle cx="'+(cx-u*0.055)+'" cy="'+(cy-u*0.06)+'" r="'+(u*0.02)+'" fill="'+(eff.stroke||"#161616")+'"/><circle cx="'+(cx+u*0.055)+'" cy="'+(cy-u*0.06)+'" r="'+(u*0.02)+'" fill="'+(eff.stroke||"#161616")+'"/>'
          +'<polygon points="'+(cx-u*0.016)+','+(cy-u*0.01)+' '+(cx+u*0.016)+','+(cy-u*0.01)+' '+cx+','+(cy+u*0.025)+'" fill="'+c2+'"'+st+'/>'
-         +'<ellipse cx="'+(cx-u*0.09)+'" cy="'+(cy+u*0.08)+'" rx="'+(u*0.04)+'" ry="'+(u*0.09)+'" fill="'+c1+'"'+st+' transform="rotate(12 '+(cx-u*0.09)+' '+(cy+u*0.08)+')"/><ellipse cx="'+(cx+u*0.09)+'" cy="'+(cy+u*0.08)+'" rx="'+(u*0.04)+'" ry="'+(u*0.09)+'" fill="'+c1+'"'+st+' transform="rotate(-12 '+(cx+u*0.09)+' '+(cy+u*0.08)+')"/>'
+         +'<ellipse cx="'+(cx-u*0.09)+'" cy="'+(cy+u*0.08)+'" rx="'+(u*0.04)+'" ry="'+(u*0.09)+'" fill="'+rGrad(c1,shade(c1,-25))+'"'+st+' transform="rotate(12 '+(cx-u*0.09)+' '+(cy+u*0.08)+')"/><ellipse cx="'+(cx+u*0.09)+'" cy="'+(cy+u*0.08)+'" rx="'+(u*0.04)+'" ry="'+(u*0.09)+'" fill="'+rGrad(c1,shade(c1,-25))+'"'+st+' transform="rotate(-12 '+(cx+u*0.09)+' '+(cy+u*0.08)+')"/>'
          +'<ellipse cx="'+cx+'" cy="'+(cy+u*0.13)+'" rx="'+(u*0.07)+'" ry="'+(u*0.06)+'" fill="'+c3+'" opacity="0.8"/>'+hills(c1,c2);
         return B;
       }
@@ -2221,7 +2288,7 @@ function drawSubject(subj,r,w,h,pal,eff,label){
         return B;
       }
       if(subj==="flamingo"){
-        B='<circle cx="'+(w*0.18)+'" cy="'+(h*0.16)+'" r="'+(u*0.06)+'" fill="'+c2+'"/>'+hills(c3,c2)
+        B=subjDisc(w*0.18,h*0.16,u*0.06,c2)+hills(c3,c2)
          +'<path d="M'+cx+','+(cy+u*0.18)+' L'+cx+','+(cy+u*0.34)+' M'+(cx+u*0.05)+','+(cy+u*0.16)+' L'+(cx+u*0.05)+','+(cy+u*0.26)+' L'+(cx+u*0.12)+','+(cy+u*0.26)+'" stroke="'+c1+'" stroke-width="'+(u*0.011)+'" fill="none"/>'
          +'<ellipse cx="'+cx+'" cy="'+(cy+u*0.08)+'" rx="'+(u*0.16)+'" ry="'+(u*0.1)+'" fill="'+c1+'"'+st+op+'/>'
          +'<path d="M'+(cx+u*0.1)+','+(cy+u*0.03)+' Q'+(cx+u*0.2)+','+(cy-u*0.12)+' '+(cx+u*0.13)+','+(cy-u*0.16)+'" fill="none" stroke="'+c1+'" stroke-width="'+(u*0.035)+'" stroke-linecap="round"/>'
@@ -2241,7 +2308,7 @@ function drawSubject(subj,r,w,h,pal,eff,label){
         return B;
       }
       if(subj==="angsa"){
-        B='<circle cx="'+(w*0.16)+'" cy="'+(h*0.15)+'" r="'+(u*0.05)+'" fill="'+c2+'"/>'+hills(c3,c2)
+        B=subjDisc(w*0.16,h*0.15,u*0.05,c2)+hills(c3,c2)
          +'<ellipse cx="'+(cx-u*0.03)+'" cy="'+(cy+u*0.14)+'" rx="'+(u*0.19)+'" ry="'+(u*0.1)+'" fill="'+cLast+'"'+st+op+'/>'
          +'<polygon points="'+(cx-u*0.19)+','+(cy+u*0.08)+' '+(cx-u*0.28)+','+(cy+u*0.0)+' '+(cx-u*0.15)+','+(cy+u*0.13)+'" fill="'+cLast+'"'+st+'/>'
          +'<path d="M'+(cx+u*0.1)+','+(cy+u*0.08)+' Q'+(cx+u*0.12)+','+(cy-u*0.1)+' '+(cx+u*0.2)+','+(cy-u*0.13)+' Q'+(cx+u*0.26)+','+(cy-u*0.15)+' '+(cx+u*0.25)+','+(cy-u*0.2)+'" fill="none" stroke="'+cLast+'" stroke-width="'+(u*0.042)+'" stroke-linecap="round"/>'
@@ -2302,7 +2369,7 @@ function drawSubject(subj,r,w,h,pal,eff,label){
      }
      /* ---------- Hewan air ---------- */
      if(["kurakura","hiu","paus","lumba","gurita","ubur","kepiting","bintanglaut","kudaluat","cumi","kerang","ikanbadut"].indexOf(subj)>=0){
-      B=hills(c3,c2);
+      B=(eff.minimal||TRANSPARENT_BG?"":'<rect width="'+w+'" height="'+h+'" fill="'+vGrad(shade(c2,25),shade(c0,-10))+'"/>'+seaweed())+hills(c3,c2);
       if(subj==="kurakura"){
         B+='<ellipse cx="'+(cx-u*0.2)+'" cy="'+(cy+u*0.05)+'" rx="'+(u*0.06)+'" ry="'+(u*0.03)+'" fill="'+c0+'"'+st+' transform="rotate(-24 '+(cx-u*0.2)+' '+(cy+u*0.05)+')"/><ellipse cx="'+(cx+u*0.2)+'" cy="'+(cy+u*0.05)+'" rx="'+(u*0.06)+'" ry="'+(u*0.03)+'" fill="'+c0+'"'+st+' transform="rotate(24 '+(cx+u*0.2)+' '+(cy+u*0.05)+')"/>'
           +'<path d="M'+(cx-u*0.17)+','+(cy+u*0.08)+' A'+(u*0.17)+','+(u*0.15)+' 0 0 1 '+(cx+u*0.17)+','+(cy+u*0.08)+' Z" fill="'+c1+'"'+st+op+'/>'
@@ -2347,9 +2414,9 @@ function drawSubject(subj,r,w,h,pal,eff,label){
           B+='<path d="M'+ux.toFixed(0)+','+(cy)+' Q'+(ux-u*0.02).toFixed(0)+','+(cy+u*0.1)+' '+ux.toFixed(0)+','+(cy+u*0.2)+' Q'+(ux+u*0.02).toFixed(0)+','+(cy+u*0.28)+' '+ux.toFixed(0)+','+(cy+u*0.34)+'" fill="none" stroke="'+c1+'" stroke-width="'+(u*0.009)+'" opacity="0.85"/>';
         }
       }else if(subj==="kepiting"){
-        B+='<path d="M'+(cx-u*0.2)+','+(cy+u*0.05)+' Q'+(cx-u*0.3)+','+(cy-u*0.08)+' '+(cx-u*0.22)+','+(cy-u*0.14)+' Q'+(cx-u*0.14)+','+(cy-u*0.1)+' '+(cx-u*0.15)+','+(cy-u*0.01)+' Z" fill="'+c0+'"'+st+'/>'
-          +'<path d="M'+(cx+u*0.2)+','+(cy+u*0.05)+' Q'+(cx+u*0.3)+','+(cy-u*0.08)+' '+(cx+u*0.22)+','+(cy-u*0.14)+' Q'+(cx+u*0.14)+','+(cy-u*0.1)+' '+(cx+u*0.15)+','+(cy-u*0.01)+' Z" fill="'+c0+'"'+st+'/>'
-          +'<ellipse cx="'+cx+'" cy="'+(cy+u*0.06)+'" rx="'+(u*0.17)+'" ry="'+(u*0.11)+'" fill="'+c1+'"'+st+op+'/>'
+        B+='<path d="M'+(cx-u*0.2)+','+(cy+u*0.05)+' Q'+(cx-u*0.3)+','+(cy-u*0.08)+' '+(cx-u*0.22)+','+(cy-u*0.14)+' Q'+(cx-u*0.14)+','+(cy-u*0.1)+' '+(cx-u*0.15)+','+(cy-u*0.01)+' Z" fill="'+rGrad(c0,shade(c0,-30))+'"'+st+'/>'
+          +'<path d="M'+(cx+u*0.2)+','+(cy+u*0.05)+' Q'+(cx+u*0.3)+','+(cy-u*0.08)+' '+(cx+u*0.22)+','+(cy-u*0.14)+' Q'+(cx+u*0.14)+','+(cy-u*0.1)+' '+(cx+u*0.15)+','+(cy-u*0.01)+' Z" fill="'+rGrad(c0,shade(c0,-30))+'"'+st+'/>'
+          +'<ellipse cx="'+cx+'" cy="'+(cy+u*0.06)+'" rx="'+(u*0.17)+'" ry="'+(u*0.11)+'" fill="'+rGrad(c1,shade(c1,-25))+'"'+st+op+'/>'
           +'<path d="M'+(cx-u*0.04)+','+(cy-u*0.04)+' L'+(cx-u*0.04)+','+(cy-u*0.1)+' M'+(cx+u*0.04)+','+(cy-u*0.04)+' L'+(cx+u*0.04)+','+(cy-u*0.1)+'" stroke="'+c1+'" stroke-width="'+(u*0.01)+'"/><circle cx="'+(cx-u*0.04)+'" cy="'+(cy-u*0.11)+'" r="'+(u*0.017)+'" fill="'+(eff.stroke||"#161616")+'"/><circle cx="'+(cx+u*0.04)+'" cy="'+(cy-u*0.11)+'" r="'+(u*0.017)+'" fill="'+(eff.stroke||"#161616")+'"/>'
           +'<path d="M'+(cx-u*0.15)+','+(cy+u*0.13)+' l'+(-u*0.06)+','+(u*0.05)+' M'+(cx-u*0.08)+','+(cy+u*0.16)+' l'+(-u*0.04)+','+(u*0.06)+' M'+(cx+u*0.15)+','+(cy+u*0.13)+' l'+(u*0.06)+','+(u*0.05)+' M'+(cx+u*0.08)+','+(cy+u*0.16)+' l'+(u*0.04)+','+(u*0.06)+'" stroke="'+c0+'" stroke-width="'+(u*0.011)+'" fill="none"/>';
       }else if(subj==="bintanglaut"){
@@ -2364,14 +2431,14 @@ function drawSubject(subj,r,w,h,pal,eff,label){
           +'<path d="M'+(cx-u*0.09)+','+(cy-u*0.28)+' l'+(-u*0.01)+','+(-u*0.045)+' M'+(cx-u*0.04)+','+(cy-u*0.27)+' l'+(u*0.005)+','+(-u*0.05)+'" stroke="'+c2+'" stroke-width="'+(u*0.009)+'" stroke-linecap="round"/>';
       }
       if(subj==="cumi"){
-        B+='<path d="M'+cx+','+(cy-u*0.3)+' C'+(cx+u*0.11)+','+(cy-u*0.16)+' '+(cx+u*0.1)+','+(cy-u*0.02)+' '+(cx+u*0.07)+','+(cy+u*0.03)+' L'+(cx-u*0.07)+','+(cy+u*0.03)+' C'+(cx-u*0.1)+','+(cy-u*0.02)+' '+(cx-u*0.11)+','+(cy-u*0.16)+' '+cx+','+(cy-u*0.3)+' Z" fill="'+c1+'"'+st+op+'/>'
+        B+='<path d="M'+cx+','+(cy-u*0.3)+' C'+(cx+u*0.11)+','+(cy-u*0.16)+' '+(cx+u*0.1)+','+(cy-u*0.02)+' '+(cx+u*0.07)+','+(cy+u*0.03)+' L'+(cx-u*0.07)+','+(cy+u*0.03)+' C'+(cx-u*0.1)+','+(cy-u*0.02)+' '+(cx-u*0.11)+','+(cy-u*0.16)+' '+cx+','+(cy-u*0.3)+' Z" fill="'+rGrad(c1,shade(c1,-25))+'"'+st+op+'/>'
           +'<polygon points="'+(cx-u*0.07)+','+(cy-u*0.12)+' '+(cx-u*0.15)+','+(cy-u*0.05)+' '+(cx-u*0.06)+','+(cy+u*0.0)+'" fill="'+c1+'"'+st+'/><polygon points="'+(cx+u*0.07)+','+(cy-u*0.12)+' '+(cx+u*0.15)+','+(cy-u*0.05)+' '+(cx+u*0.06)+','+(cy+u*0.0)+'" fill="'+c1+'"'+st+'/>'
           +'<circle cx="'+(cx-u*0.035)+'" cy="'+(cy-u*0.06)+'" r="'+(u*0.014)+'" fill="'+cLast+'"/><circle cx="'+(cx+u*0.035)+'" cy="'+(cy-u*0.06)+'" r="'+(u*0.014)+'" fill="'+cLast+'"/>';
         for(var ct3=0;ct3<6;ct3++){var cxp2=cx-u*0.055+ct3*u*0.022,cdir=ct3%2?1:-1;
           B+='<path d="M'+cxp2.toFixed(0)+','+(cy+u*0.03)+' Q'+(cxp2+cdir*u*0.03).toFixed(0)+','+(cy+u*0.14)+' '+cxp2.toFixed(0)+','+(cy+u*0.24)+' Q'+(cxp2-cdir*u*0.025).toFixed(0)+','+(cy+u*0.3)+' '+(cxp2+cdir*u*0.01).toFixed(0)+','+(cy+u*0.34)+'" fill="none" stroke="'+c1+'" stroke-width="'+(u*0.013)+'" stroke-linecap="round"/>';
         }
       }else if(subj==="kerang"){
-        B+='<path d="M'+(cx-u*0.2)+','+(cy+u*0.16)+' A'+(u*0.21)+','+(u*0.23)+' 0 0 1 '+(cx+u*0.2)+','+(cy+u*0.16)+' L'+cx+','+(cy+u*0.2)+' Z" fill="'+c1+'"'+st+op+'/>';
+        B+='<path d="M'+(cx-u*0.2)+','+(cy+u*0.16)+' A'+(u*0.21)+','+(u*0.23)+' 0 0 1 '+(cx+u*0.2)+','+(cy+u*0.16)+' L'+cx+','+(cy+u*0.2)+' Z" fill="'+rGrad(c1,shade(c1,-25))+'"'+st+op+'/>';
         for(var kr=0;kr<7;kr++){var ka=-80+kr*26.6;B+='<path d="M'+cx+','+(cy+u*0.18)+' L'+(cx+Math.sin(ka*Math.PI/180)*u*0.185).toFixed(0)+','+(cy+u*0.16-Math.cos(ka*Math.PI/180)*u*0.2).toFixed(0)+'" stroke="'+(eff.stroke||c0)+'" stroke-width="'+(u*0.006)+'" opacity="0.55"/>';}
         B+='<path d="M'+(cx-u*0.2)+','+(cy+u*0.16)+' A'+(u*0.21)+','+(u*0.23)+' 0 0 1 '+(cx+u*0.2)+','+(cy+u*0.16)+'" fill="none" stroke="'+(eff.stroke||c0)+'" stroke-width="'+(u*0.01)+'" opacity="0.7"/>'
           +'<ellipse cx="'+(cx-u*0.07)+'" cy="'+(cy+u*0.22)+'" rx="'+(u*0.13)+'" ry="'+(u*0.035)+'" fill="'+c3+'"'+st+'/>'
@@ -2379,14 +2446,14 @@ function drawSubject(subj,r,w,h,pal,eff,label){
           +'<circle cx="'+(cx-u*0.01)+'" cy="'+(cy+u*0.18)+'" r="'+(u*0.009)+'" fill="#ffffff" opacity="0.85"/>'
           +'<ellipse cx="'+(cx+u*0.24)+'" cy="'+(cy+u*0.24)+'" rx="'+(u*0.05)+'" ry="'+(u*0.02)+'" fill="'+c2+'" transform="rotate(-18 '+(cx+u*0.24)+' '+(cy+u*0.24)+')"/>';
       }else if(subj==="ikanbadut"){
-        B+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(u*0.23)+'" ry="'+(u*0.115)+'" fill="'+c0+'"'+st+op+'/>'
-          +'<polygon points="'+(cx+u*0.21)+','+cy+' '+(cx+u*0.34)+','+(cy-u*0.1)+' '+(cx+u*0.34)+','+(cy+u*0.1)+'" fill="'+c0+'"'+st+'/>'
-          +'<polygon points="'+(cx-u*0.02)+','+(cy-u*0.1)+' '+(cx+u*0.05)+','+(cy-u*0.18)+' '+(cx+u*0.11)+','+(cy-u*0.09)+'" fill="'+c0+'"'+st+'/>'
+        B+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(u*0.23)+'" ry="'+(u*0.115)+'" fill="'+rGrad(c0,shade(c0,-30))+'"'+st+op+'/>'
+          +'<polygon points="'+(cx+u*0.21)+','+cy+' '+(cx+u*0.34)+','+(cy-u*0.1)+' '+(cx+u*0.34)+','+(cy+u*0.1)+'" fill="'+rGrad(c0,shade(c0,-30))+'"'+st+'/>'
+          +'<polygon points="'+(cx-u*0.02)+','+(cy-u*0.1)+' '+(cx+u*0.05)+','+(cy-u*0.18)+' '+(cx+u*0.11)+','+(cy-u*0.09)+'" fill="'+rGrad(c0,shade(c0,-30))+'"'+st+'/>'
           +'<path d="M'+(cx-u*0.13)+','+(cy-u*0.105)+' Q'+(cx-u*0.08)+','+cy+' '+(cx-u*0.13)+','+(cy+u*0.105)+'" fill="none" stroke="'+cLast+'" stroke-width="'+(u*0.032)+'"/>'
           +'<path d="M'+(cx+u*0.06)+','+(cy-u*0.11)+' Q'+(cx+u*0.1)+','+cy+' '+(cx+u*0.06)+','+(cy+u*0.11)+'" fill="none" stroke="'+cLast+'" stroke-width="'+(u*0.026)+'"/>'
           +'<path d="M'+(cx+u*0.17)+','+(cy-u*0.09)+' Q'+(cx+u*0.2)+','+cy+' '+(cx+u*0.17)+','+(cy+u*0.09)+'" fill="none" stroke="'+cLast+'" stroke-width="'+(u*0.018)+'"/>'
           +'<circle cx="'+(cx-u*0.16)+'" cy="'+(cy-u*0.02)+'" r="'+(u*0.015)+'" fill="'+(eff.stroke||"#161616")+'"/>'
-          +'<polygon points="'+(cx-u*0.01)+','+(cy+u*0.1)+' '+(cx+u*0.05)+','+(cy+u*0.17)+' '+(cx+u*0.1)+','+(cy+u*0.09)+'" fill="'+c0+'"'+st+'/>';
+          +'<polygon points="'+(cx-u*0.01)+','+(cy+u*0.1)+' '+(cx+u*0.05)+','+(cy+u*0.17)+' '+(cx+u*0.1)+','+(cy+u*0.09)+'" fill="'+rGrad(c0,shade(c0,-30))+'"'+st+'/>';
       }
       for(var bb=0;bb<6;bb++)B+='<circle cx="'+r.n(w*0.08,w*0.92).toFixed(0)+'" cy="'+r.n(h*0.12,h*0.55).toFixed(0)+'" r="'+r.n(u*0.007,u*0.02).toFixed(0)+'" fill="none" stroke="'+cLast+'" stroke-width="3" opacity="0.6"/>';
       return B;
@@ -2417,9 +2484,9 @@ function drawSubject(subj,r,w,h,pal,eff,label){
       }
       if(subj==="buaya"){
         B=hills(c3,c2)
-         +'<polygon points="'+(cx+u*0.18)+','+(cy+u*0.02)+' '+(cx+u*0.4)+','+(cy+u*0.08)+' '+(cx+u*0.18)+','+(cy+u*0.12)+'" fill="'+c0+'"'+st+'/>'
-         +'<ellipse cx="'+cx+'" cy="'+(cy+u*0.05)+'" rx="'+(u*0.24)+'" ry="'+(u*0.085)+'" fill="'+c0+'"'+st+op+'/>'
-         +'<path d="M'+(cx-u*0.26)+','+(cy+u*0.03)+' L'+(cx-u*0.02)+','+(cy+u*0.03)+' L'+(cx-u*0.02)+','+(cy+u*0.11)+' L'+(cx-u*0.26)+','+(cy+u*0.11)+' Z" fill="'+c0+'"'+st+'/>';
+         +'<polygon points="'+(cx+u*0.18)+','+(cy+u*0.02)+' '+(cx+u*0.4)+','+(cy+u*0.08)+' '+(cx+u*0.18)+','+(cy+u*0.12)+'" fill="'+rGrad(c0,shade(c0,-30))+'"'+st+'/>'
+         +'<ellipse cx="'+cx+'" cy="'+(cy+u*0.05)+'" rx="'+(u*0.24)+'" ry="'+(u*0.085)+'" fill="'+rGrad(c0,shade(c0,-30))+'"'+st+op+'/>'
+         +'<path d="M'+(cx-u*0.26)+','+(cy+u*0.03)+' L'+(cx-u*0.02)+','+(cy+u*0.03)+' L'+(cx-u*0.02)+','+(cy+u*0.11)+' L'+(cx-u*0.26)+','+(cy+u*0.11)+' Z" fill="'+rGrad(c0,shade(c0,-30))+'"'+st+'/>';
         for(var bt=0;bt<5;bt++)B+='<polygon points="'+(cx-u*0.24+bt*u*0.045).toFixed(0)+','+(cy+u*0.11)+' '+(cx-u*0.228+bt*u*0.045).toFixed(0)+','+(cy+u*0.145)+' '+(cx-u*0.216+bt*u*0.045).toFixed(0)+','+(cy+u*0.11)+'" fill="#ffffff"/>';
         for(var bs=0;bs<5;bs++)B+='<polygon points="'+(cx-u*0.12+bs*u*0.06).toFixed(0)+','+(cy-u*0.03)+' '+(cx-u*0.1+bs*u*0.06).toFixed(0)+','+(cy-u*0.075)+' '+(cx-u*0.08+bs*u*0.06).toFixed(0)+','+(cy-u*0.03)+'" fill="'+c1+'"'+st+'/>';
         B+='<circle cx="'+(cx-u*0.14)+'" cy="'+(cy-u*0.03)+'" r="'+(u*0.02)+'" fill="'+c0+'"'+st+'/><circle cx="'+(cx-u*0.14)+'" cy="'+(cy-u*0.035)+'" r="'+(u*0.009)+'" fill="'+cLast+'"/>'
@@ -3171,7 +3238,7 @@ function drawSubject(subj,r,w,h,pal,eff,label){
       }
       /* kompas */
       B=backdrop()
-       +'<circle cx="'+cx+'" cy="'+cy+'" r="'+(u*0.21)+'" fill="'+c2+'"'+st+'/>'
+       +'<circle cx="'+cx+'" cy="'+cy+'" r="'+(u*0.21)+'" fill="'+rGrad(c2,shade(c2,-25))+'"'+st+'/>'
        +'<circle cx="'+cx+'" cy="'+cy+'" r="'+(u*0.175)+'" fill="'+cLast+'"/>';
       for(var ct2=0;ct2<8;ct2++){var ca=ct2*Math.PI/4;B+='<path d="M'+(cx+Math.cos(ca)*u*0.14)+','+(cy+Math.sin(ca)*u*0.14)+' L'+(cx+Math.cos(ca)*u*0.165)+','+(cy+Math.sin(ca)*u*0.165)+'" stroke="'+(eff.stroke||c0)+'" stroke-width="'+(ct2%2?u*0.005:u*0.009)+'"/>';}
       B+='<polygon points="'+cx+','+(cy-u*0.14)+' '+(cx+u*0.035)+','+cy+' '+cx+','+(cy+u*0.05)+'" fill="'+c0+'"/><polygon points="'+cx+','+(cy+u*0.14)+' '+(cx-u*0.035)+','+cy+' '+cx+','+(cy-u*0.05)+'" fill="'+c1+'"/>'
@@ -3200,54 +3267,59 @@ function drawSubject(subj,r,w,h,pal,eff,label){
    case "kucing":
     B=backdrop()+ground()
      +'<path d="M'+(cx+u*0.13)+','+(cy+u*0.2)+' Q'+(cx+u*0.34)+','+(cy+u*0.18)+' '+(cx+u*0.3)+','+(cy-u*0.02)+'" fill="none" stroke="'+c0+'" stroke-width="'+(u*0.045)+'" stroke-linecap="round"/>'
-     +'<ellipse cx="'+cx+'" cy="'+(cy+u*0.14)+'" rx="'+(u*0.17)+'" ry="'+(u*0.14)+'" fill="'+c0+'"'+st+op+'/>'
-     +'<circle cx="'+cx+'" cy="'+(cy-u*0.06)+'" r="'+(u*0.115)+'" fill="'+c0+'"'+st+op+'/>'
+     +'<ellipse cx="'+cx+'" cy="'+(cy+u*0.14)+'" rx="'+(u*0.17)+'" ry="'+(u*0.14)+'" fill="'+rGrad(c0,shade(c0,-30))+'"'+st+op+'/>'
+     +'<circle cx="'+cx+'" cy="'+(cy-u*0.06)+'" r="'+(u*0.115)+'" fill="'+rGrad(c0,shade(c0,-30))+'"'+st+op+'/>'
      +'<polygon points="'+(cx-u*0.1)+','+(cy-u*0.13)+' '+(cx-u*0.085)+','+(cy-u*0.22)+' '+(cx-u*0.03)+','+(cy-u*0.16)+'" fill="'+c0+'"'+st+'/>'
      +'<polygon points="'+(cx+u*0.1)+','+(cy-u*0.13)+' '+(cx+u*0.085)+','+(cy-u*0.22)+' '+(cx+u*0.03)+','+(cy-u*0.16)+'" fill="'+c0+'"'+st+'/>'
      +'<circle cx="'+(cx-u*0.042)+'" cy="'+(cy-u*0.07)+'" r="'+(u*0.013)+'" fill="'+cLast+'"/><circle cx="'+(cx+u*0.042)+'" cy="'+(cy-u*0.07)+'" r="'+(u*0.013)+'" fill="'+cLast+'"/>'
+     +eyeHi(cx-u*0.038,cy-u*0.074,u*0.004)+eyeHi(cx+u*0.046,cy-u*0.074,u*0.004)+blush(cx-u*0.085,cy-u*0.015,cx+u*0.085,cy-u*0.015,u*0.018)
      +'<polygon points="'+(cx-u*0.014)+','+(cy-u*0.035)+' '+(cx+u*0.014)+','+(cy-u*0.035)+' '+cx+','+(cy-u*0.018)+'" fill="'+c1+'"/>'
-     +'<path d="M'+(cx-u*0.16)+','+(cy-u*0.03)+' L'+(cx-u*0.05)+','+(cy-u*0.028)+' M'+(cx+u*0.05)+','+(cy-u*0.028)+' L'+(cx+u*0.16)+','+(cy-u*0.03)+'" stroke="'+(eff.stroke||cLast)+'" stroke-width="'+(u*0.006)+'" opacity="0.7"/>';
+     +'<path d="M'+(cx-u*0.16)+','+(cy-u*0.03)+' L'+(cx-u*0.05)+','+(cy-u*0.028)+' M'+(cx+u*0.05)+','+(cy-u*0.028)+' L'+(cx+u*0.16)+','+(cy-u*0.03)+'" stroke="'+(eff.stroke||cLast)+'" stroke-width="'+(u*0.006)+'" opacity="0.7"/>' +meadow();
     break;
    case "anjing":
     B=backdrop()+ground()
      +'<path d="M'+(cx-u*0.15)+','+(cy+u*0.12)+' Q'+(cx-u*0.3)+','+(cy+u*0.05)+' '+(cx-u*0.26)+','+(cy-u*0.06)+'" fill="none" stroke="'+c0+'" stroke-width="'+(u*0.04)+'" stroke-linecap="round"/>'
-     +'<ellipse cx="'+cx+'" cy="'+(cy+u*0.13)+'" rx="'+(u*0.19)+'" ry="'+(u*0.13)+'" fill="'+c0+'"'+st+op+'/>'
-     +'<circle cx="'+(cx+u*0.05)+'" cy="'+(cy-u*0.07)+'" r="'+(u*0.11)+'" fill="'+c0+'"'+st+op+'/>'
+     +'<ellipse cx="'+cx+'" cy="'+(cy+u*0.13)+'" rx="'+(u*0.19)+'" ry="'+(u*0.13)+'" fill="'+rGrad(c0,shade(c0,-30))+'"'+st+op+'/>'
+     +'<circle cx="'+(cx+u*0.05)+'" cy="'+(cy-u*0.07)+'" r="'+(u*0.11)+'" fill="'+rGrad(c0,shade(c0,-30))+'"'+st+op+'/>'
      +'<ellipse cx="'+(cx-u*0.045)+'" cy="'+(cy-u*0.1)+'" rx="'+(u*0.035)+'" ry="'+(u*0.085)+'" fill="'+c2+'"'+st+' transform="rotate(18 '+(cx-u*0.045)+' '+(cy-u*0.1)+')"/>'
      +'<ellipse cx="'+(cx+u*0.14)+'" cy="'+(cy-u*0.1)+'" rx="'+(u*0.035)+'" ry="'+(u*0.085)+'" fill="'+c2+'"'+st+' transform="rotate(-18 '+(cx+u*0.14)+' '+(cy-u*0.1)+')"/>'
      +'<ellipse cx="'+(cx+u*0.075)+'" cy="'+(cy-u*0.03)+'" rx="'+(u*0.055)+'" ry="'+(u*0.04)+'" fill="'+cLast+'"'+st+'/>'
      +'<ellipse cx="'+(cx+u*0.085)+'" cy="'+(cy-u*0.045)+'" rx="'+(u*0.02)+'" ry="'+(u*0.014)+'" fill="'+(eff.stroke||"#161616")+'"/>'
      +'<circle cx="'+(cx+u*0.02)+'" cy="'+(cy-u*0.09)+'" r="'+(u*0.012)+'" fill="'+cLast+'"/><circle cx="'+(cx+u*0.1)+'" cy="'+(cy-u*0.09)+'" r="'+(u*0.012)+'" fill="'+cLast+'"/>'
-     +'<rect x="'+(cx-u*0.12)+'" y="'+(cy+u*0.2)+'" width="'+(u*0.045)+'" height="'+(u*0.11)+'" fill="'+c0+'"'+st+'/><rect x="'+(cx+u*0.08)+'" y="'+(cy+u*0.2)+'" width="'+(u*0.045)+'" height="'+(u*0.11)+'" fill="'+c0+'"'+st+'/>';
+     +eyeHi(cx+u*0.024,cy-u*0.094,u*0.004)+eyeHi(cx+u*0.104,cy-u*0.094,u*0.004)+blush(cx-u*0.02,cy-u*0.03,cx+u*0.15,cy-u*0.03,u*0.018)
+     +'<rect x="'+(cx-u*0.12)+'" y="'+(cy+u*0.2)+'" width="'+(u*0.045)+'" height="'+(u*0.11)+'" fill="'+c0+'"'+st+'/><rect x="'+(cx+u*0.08)+'" y="'+(cy+u*0.2)+'" width="'+(u*0.045)+'" height="'+(u*0.11)+'" fill="'+c0+'"'+st+'/>' +meadow();
     break;
    case "burung":
     B=backdrop()
      +'<path d="M'+(w*0.08)+','+(cy+u*0.22)+' Q'+(cx)+','+(cy+u*0.1)+' '+(w*0.92)+','+(cy+u*0.26)+'" fill="none" stroke="'+c0+'" stroke-width="'+(u*0.02)+'" stroke-linecap="round"/>'
      +'<circle cx="'+(w*0.2)+'" cy="'+(cy+u*0.14)+'" r="'+(u*0.03)+'" fill="'+c2+'"/><circle cx="'+(w*0.78)+'" cy="'+(cy+u*0.18)+'" r="'+(u*0.026)+'" fill="'+c2+'"/>'
-     +'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(u*0.17)+'" ry="'+(u*0.12)+'" fill="'+c1+'"'+st+op+' transform="rotate(-14 '+cx+' '+cy+')"/>'
+     +'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(u*0.17)+'" ry="'+(u*0.12)+'" fill="'+rGrad(c1,shade(c1,-30))+'"'+st+op+' transform="rotate(-14 '+cx+' '+cy+')"/>'
      +'<circle cx="'+(cx+u*0.13)+'" cy="'+(cy-u*0.09)+'" r="'+(u*0.075)+'" fill="'+c1+'"'+st+op+'/>'
      +'<polygon points="'+(cx+u*0.19)+','+(cy-u*0.1)+' '+(cx+u*0.27)+','+(cy-u*0.06)+' '+(cx+u*0.19)+','+(cy-u*0.045)+'" fill="'+c2+'"'+st+'/>'
      +'<ellipse cx="'+(cx-u*0.02)+'" cy="'+(cy+u*0.01)+'" rx="'+(u*0.09)+'" ry="'+(u*0.055)+'" fill="'+c0+'"'+st+' transform="rotate(-24 '+cx+' '+cy+')"/>'
      +'<polygon points="'+(cx-u*0.15)+','+(cy-u*0.02)+' '+(cx-u*0.28)+','+(cy-u*0.12)+' '+(cx-u*0.26)+','+(cy+u*0.03)+'" fill="'+c0+'"'+st+'/>'
      +'<circle cx="'+(cx+u*0.15)+'" cy="'+(cy-u*0.105)+'" r="'+(u*0.012)+'" fill="'+cLast+'"/>'
+     +eyeHi(cx+u*0.154,cy-u*0.109,u*0.004)
      +'<path d="M'+(cx+u*0.02)+','+(cy+u*0.1)+' L'+(cx+u*0.02)+','+(cy+u*0.17)+' M'+(cx+u*0.07)+','+(cy+u*0.1)+' L'+(cx+u*0.07)+','+(cy+u*0.17)+'" stroke="'+(eff.stroke||c0)+'" stroke-width="'+(u*0.008)+'"/>';
     break;
    case "ikan": case "koi":
-    B='<circle cx="'+(w*0.82)+'" cy="'+(h*0.16)+'" r="'+(u*0.07)+'" fill="'+c3+'" opacity="0.8"/>'+hills(c3,c2)
-     +'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(u*0.24)+'" ry="'+(u*0.115)+'" fill="'+c0+'"'+st+op+'/>'
+    B=(eff.minimal||TRANSPARENT_BG?"":'<rect width="'+w+'" height="'+h+'" fill="'+vGrad(shade(c2,25),shade(c0,-10))+'"/>'+seaweed())+hills(c3,c2)
+     +'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(u*0.24)+'" ry="'+(u*0.115)+'" fill="'+rGrad(c0,shade(c0,-30))+'"'+st+op+'/>'
      +'<polygon points="'+(cx+u*0.22)+','+cy+' '+(cx+u*0.36)+','+(cy-u*0.11)+' '+(cx+u*0.36)+','+(cy+u*0.11)+'" fill="'+c0+'"'+st+op+'/>'
      +'<polygon points="'+cx+','+(cy-u*0.1)+' '+(cx+u*0.07)+','+(cy-u*0.19)+' '+(cx+u*0.13)+','+(cy-u*0.09)+'" fill="'+c1+'"'+st+'/>'
      +(subj==="koi"?'<circle cx="'+(cx-u*0.08)+'" cy="'+(cy-u*0.03)+'" r="'+(u*0.045)+'" fill="'+c1+'"/><circle cx="'+(cx+u*0.05)+'" cy="'+(cy+u*0.03)+'" r="'+(u*0.035)+'" fill="'+cLast+'"/><circle cx="'+(cx-u*0.16)+'" cy="'+(cy+u*0.02)+'" r="'+(u*0.028)+'" fill="'+c1+'"/>':"")
      +'<circle cx="'+(cx-u*0.17)+'" cy="'+(cy-u*0.02)+'" r="'+(u*0.016)+'" fill="'+cLast+'"/>'
+     +eyeHi(cx-u*0.166,cy-u*0.024,u*0.005)
      +'<path d="M'+(cx-u*0.05)+','+(cy-u*0.09)+' Q'+(cx-u*0.02)+','+cy+' '+(cx-u*0.05)+','+(cy+u*0.09)+'" fill="none" stroke="'+(eff.stroke||cLast)+'" stroke-width="'+(u*0.007)+'" opacity="0.6"/>';
     for(var b2=0;b2<7;b2++)B+='<circle cx="'+r.n(w*0.1,w*0.9).toFixed(0)+'" cy="'+r.n(h*0.15,h*0.6).toFixed(0)+'" r="'+r.n(u*0.008,u*0.025).toFixed(0)+'" fill="none" stroke="'+cLast+'" stroke-width="3" opacity="0.65"/>';
     break;
    case "kupu":
     B=backdrop()
-     +'<ellipse cx="'+(cx-u*0.13)+'" cy="'+(cy-u*0.08)+'" rx="'+(u*0.13)+'" ry="'+(u*0.09)+'" fill="'+c1+'"'+st+op+' transform="rotate(-32 '+(cx-u*0.13)+' '+(cy-u*0.08)+')"/>'
-     +'<ellipse cx="'+(cx+u*0.13)+'" cy="'+(cy-u*0.08)+'" rx="'+(u*0.13)+'" ry="'+(u*0.09)+'" fill="'+c1+'"'+st+op+' transform="rotate(32 '+(cx+u*0.13)+' '+(cy-u*0.08)+')"/>'
-     +'<ellipse cx="'+(cx-u*0.11)+'" cy="'+(cy+u*0.1)+'" rx="'+(u*0.1)+'" ry="'+(u*0.07)+'" fill="'+c2+'"'+st+op+' transform="rotate(28 '+(cx-u*0.11)+' '+(cy+u*0.1)+')"/>'
-     +'<ellipse cx="'+(cx+u*0.11)+'" cy="'+(cy+u*0.1)+'" rx="'+(u*0.1)+'" ry="'+(u*0.07)+'" fill="'+c2+'"'+st+op+' transform="rotate(-28 '+(cx+u*0.11)+' '+(cy+u*0.1)+')"/>'
+     +'<ellipse cx="'+(cx-u*0.13)+'" cy="'+(cy-u*0.08)+'" rx="'+(u*0.13)+'" ry="'+(u*0.09)+'" fill="'+rGrad(c1,shade(c1,-25))+'"'+st+op+' transform="rotate(-32 '+(cx-u*0.13)+' '+(cy-u*0.08)+')"/>'
+     +'<ellipse cx="'+(cx+u*0.13)+'" cy="'+(cy-u*0.08)+'" rx="'+(u*0.13)+'" ry="'+(u*0.09)+'" fill="'+rGrad(c1,shade(c1,-25))+'"'+st+op+' transform="rotate(32 '+(cx+u*0.13)+' '+(cy-u*0.08)+')"/>'
+     +'<ellipse cx="'+(cx-u*0.11)+'" cy="'+(cy+u*0.1)+'" rx="'+(u*0.1)+'" ry="'+(u*0.07)+'" fill="'+rGrad(c2,shade(c2,-25))+'"'+st+op+' transform="rotate(28 '+(cx-u*0.11)+' '+(cy+u*0.1)+')"/>'
+     +'<ellipse cx="'+(cx+u*0.11)+'" cy="'+(cy+u*0.1)+'" rx="'+(u*0.1)+'" ry="'+(u*0.07)+'" fill="'+rGrad(c2,shade(c2,-25))+'"'+st+op+' transform="rotate(-28 '+(cx+u*0.11)+' '+(cy+u*0.1)+')"/>'
+     +hl(cx-u*0.13,cy-u*0.1,u*0.04,u*0.02,0.5)+hl(cx+u*0.13,cy-u*0.1,u*0.04,u*0.02,0.5)
      +'<circle cx="'+(cx-u*0.14)+'" cy="'+(cy-u*0.09)+'" r="'+(u*0.022)+'" fill="'+cLast+'"/><circle cx="'+(cx+u*0.14)+'" cy="'+(cy-u*0.09)+'" r="'+(u*0.022)+'" fill="'+cLast+'"/>'
      +'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(u*0.028)+'" ry="'+(u*0.17)+'" fill="'+c0+'"'+st+'/>'
      +'<path d="M'+cx+','+(cy-u*0.16)+' Q'+(cx-u*0.07)+','+(cy-u*0.26)+' '+(cx-u*0.11)+','+(cy-u*0.24)+' M'+cx+','+(cy-u*0.16)+' Q'+(cx+u*0.07)+','+(cy-u*0.26)+' '+(cx+u*0.11)+','+(cy-u*0.24)+'" fill="none" stroke="'+c0+'" stroke-width="'+(u*0.008)+'"/>'
@@ -3265,7 +3337,7 @@ function drawSubject(subj,r,w,h,pal,eff,label){
      +'<path d="M'+(w*0.05)+','+(h*0.95)+' Q'+(w*0.4)+','+(h*0.55)+' '+(w*0.75)+','+(h*0.3)+'" fill="none" stroke="'+c0+'" stroke-width="'+(u*0.035)+'" stroke-linecap="round"/>'
      +'<path d="M'+(w*0.45)+','+(h*0.5)+' Q'+(w*0.62)+','+(h*0.42)+' '+(w*0.9)+','+(h*0.44)+'" fill="none" stroke="'+c0+'" stroke-width="'+(u*0.02)+'" stroke-linecap="round"/>';
     [[0.72,0.26,0.05],[0.86,0.4,0.042],[0.6,0.36,0.038],[0.94,0.2,0.034],[0.5,0.48,0.03]].forEach(function(f){B+=flowerAt(w*f[0],h*f[1],u*f[2],c1);});
-    for(var pk=0;pk<16;pk++)B+='<ellipse cx="'+r.n(w*0.05,w*0.95).toFixed(0)+'" cy="'+r.n(h*0.4,h*0.95).toFixed(0)+'" rx="'+(u*0.014)+'" ry="'+(u*0.008)+'" fill="'+c1+'" opacity="0.75" transform="rotate('+r.i(0,180)+' 0 0)"/>';
+    for(var pk=0;pk<16;pk++){var px=r.n(w*0.05,w*0.95),py=r.n(h*0.4,h*0.95);B+='<ellipse cx="'+px.toFixed(0)+'" cy="'+py.toFixed(0)+'" rx="'+(u*0.014)+'" ry="'+(u*0.008)+'" fill="'+c1+'" opacity="0.75" transform="rotate('+r.i(0,180)+' '+px.toFixed(0)+' '+py.toFixed(0)+')"/>';};
     break;
    case "pohon":
     B=backdrop()+ground()+treeAt(cx,cy+u*0.3,2.1,c1)
@@ -3273,30 +3345,30 @@ function drawSubject(subj,r,w,h,pal,eff,label){
      +treeAt(w*0.14,h*0.86,1.1,c2)+treeAt(w*0.87,h*0.88,0.9,c2);
     break;
    case "gunung":
-    B='<circle cx="'+(w*0.76)+'" cy="'+(h*0.2)+'" r="'+(u*0.085)+'" fill="'+c2+'"'+st+'/>'+clouds(2)
+    B=subjSun(w*0.76,h*0.2,u*0.085,c2)+clouds(2)
      +'<polygon points="0,'+(h*0.85)+' '+(w*0.34)+','+(h*0.3)+' '+(w*0.62)+','+(h*0.85)+'" fill="'+c1+'"'+st+op+'/>'
-     +'<polygon points="'+(w*0.3)+','+(h*0.85)+' '+(w*0.62)+','+(h*0.18)+' '+(w*0.95)+','+(h*0.85)+'" fill="'+c0+'"'+st+op+'/>'
+     +'<polygon points="'+(w*0.3)+','+(h*0.85)+' '+(w*0.62)+','+(h*0.18)+' '+(w*0.95)+','+(h*0.85)+'" fill="'+rGrad(c0,shade(c0,-25))+'"'+st+op+'/>'
      +'<polygon points="'+(w*0.545)+','+(h*0.3)+' '+(w*0.62)+','+(h*0.18)+' '+(w*0.695)+','+(h*0.3)+' '+(w*0.65)+','+(h*0.26)+' '+(w*0.62)+','+(h*0.33)+' '+(w*0.585)+','+(h*0.25)+'" fill="'+cLast+'"/>'
      +hills(c2,c1)+treeAt(w*0.12,h*0.97,0.8,c0)+treeAt(w*0.9,h*0.98,0.95,c0);
     break;
    case "pantai": case "pantai2":
-    B='<circle cx="'+(w*0.2)+'" cy="'+(h*0.18)+'" r="'+(u*0.08)+'" fill="'+c2+'"'+st+'/>'+clouds(2)
-     +'<path d="'+wavePath(r,w,h*0.52,h*0.03,w*0.3)+' L'+w+','+h+' L0,'+h+' Z" fill="'+c0+'" opacity="0.75"/>'
-     +'<path d="'+wavePath(r,w,h*0.66,h*0.035,w*0.28)+' L'+w+','+h+' L0,'+h+' Z" fill="'+c0+'"'+op+'/>'
-     +'<path d="'+wavePath(r,w,h*0.84,h*0.02,w*0.3)+' L'+w+','+h+' L0,'+h+' Z" fill="'+c3+'"/>'
+    B=(eff.minimal||TRANSPARENT_BG?"":'<rect width="'+w+'" height="'+h+'" fill="'+vGrad(shade(cLast,26),c3)+'"/>')+subjSun(w*0.2,h*0.18,u*0.08,c2)+clouds(2)
+     +'<path d="'+wavePath(r,w,h*0.52,h*0.03,w*0.3)+' L'+w+','+h+' L0,'+h+' Z" fill="'+vGrad(shade(c0,15),shade(c0,-20))+'" opacity="0.75"/>'
+     +'<path d="'+wavePath(r,w,h*0.66,h*0.035,w*0.28)+' L'+w+','+h+' L0,'+h+' Z" fill="'+vGrad(c0,shade(c0,-30))+'"'+op+'/>'
+     +'<path d="'+wavePath(r,w,h*0.84,h*0.02,w*0.3)+' L'+w+','+h+' L0,'+h+' Z" fill="'+vGrad(c3,shade(c3,-20))+'"/>'
      +'<path d="M'+(w*0.8)+','+(h*0.98)+' Q'+(w*0.78)+','+(h*0.6)+' '+(w*0.83)+','+(h*0.42)+'" fill="none" stroke="'+c0+'" stroke-width="'+(u*0.018)+'" stroke-linecap="round"/>';
     for(var pf=0;pf<6;pf++){var pa=-160+pf*38;B+='<path d="M'+(w*0.83)+','+(h*0.42)+' Q'+(w*0.83+Math.cos(pa*Math.PI/180)*u*0.16)+','+(h*0.42+Math.sin(pa*Math.PI/180)*u*0.16-u*0.05)+' '+(w*0.83+Math.cos(pa*Math.PI/180)*u*0.24)+','+(h*0.42+Math.sin(pa*Math.PI/180)*u*0.2)+'" fill="none" stroke="'+c1+'" stroke-width="'+(u*0.013)+'" stroke-linecap="round"/>';}
     break;
    case "ombak":
-    B='<circle cx="'+(w*0.8)+'" cy="'+(h*0.18)+'" r="'+(u*0.06)+'" fill="'+c2+'"'+st+'/>'
-     +'<path d="M0,'+(h*0.98)+' L0,'+(h*0.55)+' Q'+(w*0.2)+','+(h*0.2)+' '+(w*0.48)+','+(h*0.3)+' Q'+(w*0.68)+','+(h*0.38)+' '+(w*0.6)+','+(h*0.58)+' Q'+(w*0.55)+','+(h*0.7)+' '+(w*0.44)+','+(h*0.62)+' Q'+(w*0.62)+','+(h*0.85)+' '+(w*0.85)+','+(h*0.78)+' L'+w+','+(h*0.72)+' L'+w+','+(h*0.98)+' Z" fill="'+c0+'"'+st+op+'/>'
-     +'<path d="M0,'+(h*0.98)+' L0,'+(h*0.72)+' Q'+(w*0.25)+','+(h*0.5)+' '+(w*0.5)+','+(h*0.55)+' Q'+(w*0.75)+','+(h*0.6)+' '+w+','+(h*0.85)+' L'+w+','+(h*0.98)+' Z" fill="'+c1+'" opacity="0.8"/>'
+    B=(eff.minimal||TRANSPARENT_BG?"":'<rect width="'+w+'" height="'+h+'" fill="'+vGrad(shade(cLast,26),c3)+'"/>')+subjSun(w*0.8,h*0.18,u*0.06,c2)
+     +'<path d="M0,'+(h*0.98)+' L0,'+(h*0.55)+' Q'+(w*0.2)+','+(h*0.2)+' '+(w*0.48)+','+(h*0.3)+' Q'+(w*0.68)+','+(h*0.38)+' '+(w*0.6)+','+(h*0.58)+' Q'+(w*0.55)+','+(h*0.7)+' '+(w*0.44)+','+(h*0.62)+' Q'+(w*0.62)+','+(h*0.85)+' '+(w*0.85)+','+(h*0.78)+' L'+w+','+(h*0.72)+' L'+w+','+(h*0.98)+' Z" fill="'+rGrad(c0,shade(c0,-25))+'"'+st+op+'/>'
+     +'<path d="M0,'+(h*0.98)+' L0,'+(h*0.72)+' Q'+(w*0.25)+','+(h*0.5)+' '+(w*0.5)+','+(h*0.55)+' Q'+(w*0.75)+','+(h*0.6)+' '+w+','+(h*0.85)+' L'+w+','+(h*0.98)+' Z" fill="'+vGrad(c1,shade(c1,-25))+'" opacity="0.8"/>'
      +'<circle cx="'+(w*0.55)+'" cy="'+(h*0.3)+'" r="'+(u*0.03)+'" fill="'+cLast+'"/><circle cx="'+(w*0.64)+'" cy="'+(h*0.38)+'" r="'+(u*0.022)+'" fill="'+cLast+'"/><circle cx="'+(w*0.44)+'" cy="'+(h*0.36)+'" r="'+(u*0.018)+'" fill="'+cLast+'"/><circle cx="'+(w*0.6)+'" cy="'+(h*0.5)+'" r="'+(u*0.02)+'" fill="'+cLast+'"/>';
     break;
    case "matahari":
     B=clouds(2);
     for(var ry=0;ry<12;ry++){var aa=ry/12*Math.PI*2;B+='<polygon points="'+(cx+Math.cos(aa)*u*0.2).toFixed(0)+','+(cy+Math.sin(aa)*u*0.2).toFixed(0)+' '+(cx+Math.cos(aa+0.16)*u*0.34).toFixed(0)+','+(cy+Math.sin(aa+0.16)*u*0.34).toFixed(0)+' '+(cx+Math.cos(aa-0.16)*u*0.34).toFixed(0)+','+(cy+Math.sin(aa-0.16)*u*0.34).toFixed(0)+'" fill="'+c1+'"'+st+'/>';}
-    B+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(u*0.19)+'" fill="'+c2+'"'+st+op+'/>'+hills(c1,c0);
+    B+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(u*0.19)+'" fill="'+rGrad("#fff3b0",c2)+'"'+st+op+'/>'+hills(c1,c0);
     break;
    case "bulan": case "bulan2":
     if(TRANSPARENT_BG){
@@ -3307,31 +3379,34 @@ function drawSubject(subj,r,w,h,pal,eff,label){
       +hills(c0,c1);
     }else{
      B=stars(14)
-      +'<circle cx="'+cx+'" cy="'+cy+'" r="'+(u*0.21)+'" fill="'+c2+'"'+st+'/>'
+      +'<circle cx="'+cx+'" cy="'+cy+'" r="'+(u*0.21)+'" fill="'+rGrad(c2,shade(c2,-25))+'"'+st+'/>'
+      +'<circle cx="'+(cx-u*0.07)+'" cy="'+(cy-u*0.05)+'" r="'+(u*0.025)+'" fill="'+shade(c2,-25)+'" opacity="0.6"/><circle cx="'+(cx+u*0.06)+'" cy="'+(cy+u*0.07)+'" r="'+(u*0.018)+'" fill="'+shade(c2,-25)+'" opacity="0.6"/>'
       +'<circle cx="'+(cx+u*0.1)+'" cy="'+(cy-u*0.06)+'" r="'+(u*0.18)+'" fill="'+(eff.bg||cLast)+'"/>'
       +hills(c0,c1);
     }
     break;
    case "bintang":
     B=stars(10)
-     +'<polygon points="'+star8(cx,cy,u*0.26,u*0.11,0.2)+'" fill="'+c2+'"'+st+op+'/>'
+     +'<polygon points="'+star8(cx,cy,u*0.26,u*0.11,0.2)+'" fill="'+rGrad(c2,shade(c2,-25))+'"'+st+op+'/>'
+     +hl(cx-u*0.05,cy-u*0.06,u*0.05,u*0.025,0.55)
      +'<polygon points="'+star8(cx,cy,u*0.13,u*0.055,0.2)+'" fill="'+c1+'"/>'
      +hills(c0,c1);
     break;
    case "rumah":
-    B='<circle cx="'+(w*0.84)+'" cy="'+(h*0.16)+'" r="'+(u*0.06)+'" fill="'+c2+'"'+st+'/>'+hills(c2,c1)
-     +'<rect x="'+(cx-u*0.2)+'" y="'+(cy-u*0.02)+'" width="'+(u*0.4)+'" height="'+(u*0.3)+'" fill="'+cLast+'"'+st+'/>'
-     +'<polygon points="'+(cx-u*0.26)+','+(cy-u*0.02)+' '+cx+','+(cy-u*0.24)+' '+(cx+u*0.26)+','+(cy-u*0.02)+'" fill="'+c1+'"'+st+'/>'
+    B=(eff.minimal||TRANSPARENT_BG?"":'<rect width="'+w+'" height="'+h+'" fill="'+vGrad(shade(cLast,26),c3)+'"/>')+subjSun(w*0.84,h*0.16,u*0.06,c2)+hills(c2,c1)
+     +'<rect x="'+(cx-u*0.2)+'" y="'+(cy-u*0.02)+'" width="'+(u*0.4)+'" height="'+(u*0.3)+'" fill="'+rGrad(cLast,shade(cLast,-20))+'"'+st+'/>'
+     +'<polygon points="'+(cx-u*0.26)+','+(cy-u*0.02)+' '+cx+','+(cy-u*0.24)+' '+(cx+u*0.26)+','+(cy-u*0.02)+'" fill="'+rGrad(c1,shade(c1,-25))+'"'+st+'/>'
      +'<rect x="'+(cx-u*0.045)+'" y="'+(cy+u*0.1)+'" width="'+(u*0.09)+'" height="'+(u*0.18)+'" fill="'+c0+'"'+st+'/>'
      +'<rect x="'+(cx-u*0.15)+'" y="'+(cy+u*0.06)+'" width="'+(u*0.08)+'" height="'+(u*0.08)+'" fill="'+c3+'"'+st+'/><rect x="'+(cx+u*0.07)+'" y="'+(cy+u*0.06)+'" width="'+(u*0.08)+'" height="'+(u*0.08)+'" fill="'+c3+'"'+st+'/>'
+     +hl(cx-u*0.11,cy+u*0.09,u*0.02,u*0.012,0.6)+hl(cx+u*0.11,cy+u*0.09,u*0.02,u*0.012,0.6)
      +'<rect x="'+(cx+u*0.12)+'" y="'+(cy-u*0.2)+'" width="'+(u*0.05)+'" height="'+(u*0.1)+'" fill="'+c0+'"'+st+'/>'
      +treeAt(cx-u*0.32,cy+u*0.28,1,c1);
     break;
    case "kota":
-    B=stars(10,0.4);
+    B=(eff.minimal||TRANSPARENT_BG?"":'<rect width="'+w+'" height="'+h+'" fill="'+vGrad("#1b2a4a","#0d1b2e")+'"/><circle cx="'+(w*0.82)+'" cy="'+(h*0.14)+'" r="'+(u*0.05)+'" fill="#f4f1de"/>')+stars(10,0.4);
     var bx=w*0.08,bw2=u*0.13;
     while(bx<w*0.9){var bh=r.n(h*0.3,h*0.62),bc=r.pick(pal);
-      B+='<rect x="'+bx.toFixed(0)+'" y="'+(h*0.92-bh).toFixed(0)+'" width="'+bw2.toFixed(0)+'" height="'+bh.toFixed(0)+'" fill="'+bc+'"'+st+'/>';
+      B+='<rect x="'+bx.toFixed(0)+'" y="'+(h*0.92-bh).toFixed(0)+'" width="'+bw2.toFixed(0)+'" height="'+bh.toFixed(0)+'" fill="'+rGrad(bc,shade(bc,-35))+'"'+st+'/>';
       for(var wy2=h*0.92-bh+14;wy2<h*0.88;wy2+=u*0.045)for(var wx=bx+10;wx<bx+bw2-12;wx+=u*0.04)if(r.chance(0.55))B+='<rect x="'+wx.toFixed(0)+'" y="'+wy2.toFixed(0)+'" width="'+(u*0.016)+'" height="'+(u*0.02)+'" fill="'+c2+'"/>';
       bx+=bw2+r.n(4,16);}
     B+='<rect x="0" y="'+(h*0.92)+'" width="'+w+'" height="'+(h*0.08)+'" fill="'+c0+'"/>';
@@ -3341,48 +3416,50 @@ function drawSubject(subj,r,w,h,pal,eff,label){
      +'<ellipse cx="'+cx+'" cy="'+(cy+u*0.24)+'" rx="'+(u*0.26)+'" ry="'+(u*0.045)+'" fill="'+c2+'"'+st+'/>'
      +'<path d="M'+(cx-u*0.19)+','+(cy-u*0.02)+' L'+(cx+u*0.19)+','+(cy-u*0.02)+' L'+(cx+u*0.14)+','+(cy+u*0.2)+' Q'+cx+','+(cy+u*0.25)+' '+(cx-u*0.14)+','+(cy+u*0.2)+' Z" fill="'+cLast+'"'+st+op+'/>'
      +'<ellipse cx="'+cx+'" cy="'+(cy-u*0.02)+'" rx="'+(u*0.19)+'" ry="'+(u*0.035)+'" fill="'+c0+'"'+st+'/>'
+     +'<path d="M'+cx+','+(cy-u*0.02+u*0.012)+' c-'+(u*0.02)+',-'+(u*0.014)+' -'+(u*0.034)+','+(u*0.006)+' -'+(u*0.011)+','+(u*0.018)+' l'+(u*0.011)+','+(u*0.009)+' l'+(u*0.011)+',-'+(u*0.009)+' c'+(u*0.023)+',-'+(u*0.012)+' '+(u*0.009)+',-'+(u*0.032)+' -'+(u*0.02)+',-'+(u*0.014)+'z" fill="'+cLast+'" opacity="0.9"/>'
      +'<path d="M'+(cx+u*0.19)+','+(cy+u*0.03)+' Q'+(cx+u*0.3)+','+(cy+u*0.05)+' '+(cx+u*0.17)+','+(cy+u*0.14)+'" fill="none" stroke="'+(eff.stroke||c0)+'" stroke-width="'+(u*0.02)+'"/>'
      +'<path d="M'+(cx-u*0.06)+','+(cy-u*0.1)+' Q'+(cx-u*0.1)+','+(cy-u*0.18)+' '+(cx-u*0.06)+','+(cy-u*0.26)+' M'+(cx+u*0.05)+','+(cy-u*0.1)+' Q'+(cx+u*0.01)+','+(cy-u*0.18)+' '+(cx+u*0.05)+','+(cy-u*0.26)+'" fill="none" stroke="'+c1+'" stroke-width="'+(u*0.012)+'" stroke-linecap="round" opacity="0.8"/>'
      +'<ellipse cx="'+(cx-u*0.3)+'" cy="'+(cy+u*0.26)+'" rx="'+(u*0.035)+'" ry="'+(u*0.022)+'" fill="'+c0+'" transform="rotate(-24 '+(cx-u*0.3)+' '+(cy+u*0.26)+')"/><ellipse cx="'+(cx+u*0.3)+'" cy="'+(cy+u*0.27)+'" rx="'+(u*0.035)+'" ry="'+(u*0.022)+'" fill="'+c0+'" transform="rotate(20 '+(cx+u*0.3)+' '+(cy+u*0.27)+')"/>';
     break;
    case "hati":
     B=backdrop();
-    function heartAt(hx,hy,s,col){return '<path d="M'+hx+','+(hy+s*0.9)+' C'+(hx-s*1.1)+','+(hy+s*0.1)+' '+(hx-s*0.55)+','+(hy-s*0.95)+' '+hx+','+(hy-s*0.3)+' C'+(hx+s*0.55)+','+(hy-s*0.95)+' '+(hx+s*1.1)+','+(hy+s*0.1)+' '+hx+','+(hy+s*0.9)+' Z" fill="'+col+'"'+st+op+'/>'}
-    B+=heartAt(cx,cy,u*0.2,c1)+heartAt(cx-u*0.3,cy-u*0.18,u*0.07,c2)+heartAt(cx+u*0.31,cy+u*0.12,u*0.06,c2)+heartAt(cx+u*0.28,cy-u*0.24,u*0.045,c0);
+    function heartAt(hx,hy,s,col){return '<path d="M'+hx+','+(hy+s*0.9)+' C'+(hx-s*1.1)+','+(hy+s*0.1)+' '+(hx-s*0.55)+','+(hy-s*0.95)+' '+hx+','+(hy-s*0.3)+' C'+(hx+s*0.55)+','+(hy-s*0.95)+' '+(hx+s*1.1)+','+(hy+s*0.1)+' '+hx+','+(hy+s*0.9)+' Z" fill="'+rGrad(col,shade(col,-25))+'"'+st+op+'/>';}
+    B+=heartAt(cx,cy,u*0.2,c1)+heartAt(cx-u*0.3,cy-u*0.18,u*0.07,c2)+heartAt(cx+u*0.31,cy+u*0.12,u*0.06,c2)+heartAt(cx+u*0.28,cy-u*0.24,u*0.045,c0)+hl(cx-u*0.05,cy-u*0.08,u*0.04,u*0.02,0.55);
     break;
    case "gajah":
     B=backdrop()+ground()
      +'<rect x="'+(cx-u*0.13)+'" y="'+(cy+u*0.12)+'" width="'+(u*0.055)+'" height="'+(u*0.17)+'" fill="'+c0+'"'+st+'/><rect x="'+(cx+u*0.09)+'" y="'+(cy+u*0.12)+'" width="'+(u*0.055)+'" height="'+(u*0.17)+'" fill="'+c0+'"'+st+'/>'
-     +'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(u*0.21)+'" ry="'+(u*0.15)+'" fill="'+c0+'"'+st+op+'/>'
-     +'<circle cx="'+(cx+u*0.17)+'" cy="'+(cy-u*0.03)+'" r="'+(u*0.105)+'" fill="'+c0+'"'+st+op+'/>'
+     +'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(u*0.21)+'" ry="'+(u*0.15)+'" fill="'+rGrad(c0,shade(c0,-30))+'"'+st+op+'/>'
+     +'<circle cx="'+(cx+u*0.17)+'" cy="'+(cy-u*0.03)+'" r="'+(u*0.105)+'" fill="'+rGrad(c0,shade(c0,-30))+'"'+st+op+'/>'
      +'<ellipse cx="'+(cx+u*0.12)+'" cy="'+(cy-u*0.03)+'" rx="'+(u*0.06)+'" ry="'+(u*0.085)+'" fill="'+c2+'"'+st+'/>'
      +'<path d="M'+(cx+u*0.24)+','+(cy+u*0.02)+' Q'+(cx+u*0.3)+','+(cy+u*0.18)+' '+(cx+u*0.24)+','+(cy+u*0.27)+'" fill="none" stroke="'+c0+'" stroke-width="'+(u*0.045)+'" stroke-linecap="round"/>'
      +'<circle cx="'+(cx+u*0.19)+'" cy="'+(cy-u*0.06)+'" r="'+(u*0.012)+'" fill="'+cLast+'"/>'
-     +'<path d="M'+(cx-u*0.2)+','+(cy-u*0.05)+' Q'+(cx-u*0.27)+','+(cy+u*0.05)+' '+(cx-u*0.23)+','+(cy+u*0.14)+'" fill="none" stroke="'+c0+'" stroke-width="'+(u*0.02)+'" stroke-linecap="round"/>';
+     +eyeHi(cx+u*0.194,cy-u*0.064,u*0.004)
+     +'<path d="M'+(cx-u*0.2)+','+(cy-u*0.05)+' Q'+(cx-u*0.27)+','+(cy+u*0.05)+' '+(cx-u*0.23)+','+(cy+u*0.14)+'" fill="none" stroke="'+c0+'" stroke-width="'+(u*0.02)+'" stroke-linecap="round"/>' +meadow();
     break;
    case "roket":
     B=stars(12,0.9)+'<circle cx="'+(w*0.85)+'" cy="'+(h*0.8)+'" r="'+(u*0.07)+'" fill="'+c2+'"'+st+'/>'
-     +'<path d="M'+cx+','+(cy-u*0.3)+' Q'+(cx+u*0.11)+','+(cy-u*0.12)+' '+(cx+u*0.1)+','+(cy+u*0.1)+' L'+(cx-u*0.1)+','+(cy+u*0.1)+' Q'+(cx-u*0.11)+','+(cy-u*0.12)+' '+cx+','+(cy-u*0.3)+' Z" fill="'+cLast+'"'+st+op+'/>'
-     +'<circle cx="'+cx+'" cy="'+(cy-u*0.08)+'" r="'+(u*0.045)+'" fill="'+c3+'"'+st+'/>'
+     +'<path d="M'+cx+','+(cy-u*0.3)+' Q'+(cx+u*0.11)+','+(cy-u*0.12)+' '+(cx+u*0.1)+','+(cy+u*0.1)+' L'+(cx-u*0.1)+','+(cy+u*0.1)+' Q'+(cx-u*0.11)+','+(cy-u*0.12)+' '+cx+','+(cy-u*0.3)+' Z" fill="'+rGrad(cLast,shade(cLast,-20))+'"'+st+op+'/>'
+     +'<circle cx="'+cx+'" cy="'+(cy-u*0.08)+'" r="'+(u*0.045)+'" fill="'+rGrad(c3,shade(c3,-20))+'"'+st+'/>'+hl(cx-u*0.012,cy-u*0.09,u*0.012,u*0.008,0.7)
      +'<polygon points="'+(cx-u*0.1)+','+(cy+u*0.02)+' '+(cx-u*0.19)+','+(cy+u*0.16)+' '+(cx-u*0.09)+','+(cy+u*0.14)+'" fill="'+c1+'"'+st+'/>'
      +'<polygon points="'+(cx+u*0.1)+','+(cy+u*0.02)+' '+(cx+u*0.19)+','+(cy+u*0.16)+' '+(cx+u*0.09)+','+(cy+u*0.14)+'" fill="'+c1+'"'+st+'/>'
      +'<polygon points="'+(cx-u*0.05)+','+(cy+u*0.12)+' '+cx+','+(cy+u*0.3)+' '+(cx+u*0.05)+','+(cy+u*0.12)+'" fill="'+c2+'"'+st+'/>'
      +'<polygon points="'+(cx-u*0.028)+','+(cy+u*0.12)+' '+cx+','+(cy+u*0.22)+' '+(cx+u*0.028)+','+(cy+u*0.12)+'" fill="'+c1+'"/>';
     break;
    case "mobil":
-    B='<circle cx="'+(w*0.85)+'" cy="'+(h*0.15)+'" r="'+(u*0.055)+'" fill="'+c2+'"'+st+'/>'+clouds(1)+hills(c2,c1)
-     +'<path d="M'+(cx-u*0.3)+','+(cy+u*0.08)+' Q'+(cx-u*0.3)+','+(cy-u*0.02)+' '+(cx-u*0.18)+','+(cy-u*0.03)+' L'+(cx-u*0.1)+','+(cy-u*0.16)+' Q'+cx+','+(cy-u*0.2)+' '+(cx+u*0.12)+','+(cy-u*0.15)+' L'+(cx+u*0.2)+','+(cy-u*0.02)+' Q'+(cx+u*0.3)+','+(cy)+' '+(cx+u*0.3)+','+(cy+u*0.08)+' Z" fill="'+c0+'"'+st+op+'/>'
+    B=(eff.minimal||TRANSPARENT_BG?"":'<rect width="'+w+'" height="'+h+'" fill="'+vGrad(shade(cLast,26),c3)+'"/>')+subjSun(w*0.85,h*0.15,u*0.055,c2)+clouds(1)+hills(c2,c1)+'<rect x="0" y="'+(cy+u*0.16)+'" width="'+w+'" height="'+(u*0.06)+'" fill="'+shade(c0,-45)+'"/><path d="M0,'+(cy+u*0.19)+' L'+w+','+(cy+u*0.19)+'" stroke="'+cLast+'" stroke-width="'+(u*0.008)+'" stroke-dasharray="'+(u*0.05)+' '+(u*0.04)+'"/>'
+     +'<path d="M'+(cx-u*0.3)+','+(cy+u*0.08)+' Q'+(cx-u*0.3)+','+(cy-u*0.02)+' '+(cx-u*0.18)+','+(cy-u*0.03)+' L'+(cx-u*0.1)+','+(cy-u*0.16)+' Q'+cx+','+(cy-u*0.2)+' '+(cx+u*0.12)+','+(cy-u*0.15)+' L'+(cx+u*0.2)+','+(cy-u*0.02)+' Q'+(cx+u*0.3)+','+(cy)+' '+(cx+u*0.3)+','+(cy+u*0.08)+' Z" fill="'+rGrad(c0,shade(c0,-30))+'"'+st+op+'/>'
      +'<polygon points="'+(cx-u*0.08)+','+(cy-u*0.14)+' '+(cx-u*0.02)+','+(cy-u*0.14)+' '+(cx-u*0.02)+','+(cy-u*0.04)+' '+(cx-u*0.14)+','+(cy-u*0.04)+'" fill="'+c3+'"/><polygon points="'+(cx+u*0.03)+','+(cy-u*0.14)+' '+(cx+u*0.1)+','+(cy-u*0.11)+' '+(cx+u*0.16)+','+(cy-u*0.03)+' '+(cx+u*0.03)+','+(cy-u*0.03)+'" fill="'+c3+'"/>'
      +'<circle cx="'+(cx-u*0.17)+'" cy="'+(cy+u*0.09)+'" r="'+(u*0.055)+'" fill="'+(eff.stroke||"#161616")+'"'+st+'/><circle cx="'+(cx-u*0.17)+'" cy="'+(cy+u*0.09)+'" r="'+(u*0.024)+'" fill="'+cLast+'"/>'
      +'<circle cx="'+(cx+u*0.18)+'" cy="'+(cy+u*0.09)+'" r="'+(u*0.055)+'" fill="'+(eff.stroke||"#161616")+'"'+st+'/><circle cx="'+(cx+u*0.18)+'" cy="'+(cy+u*0.09)+'" r="'+(u*0.024)+'" fill="'+cLast+'"/>';
     break;
    case "pesawat": case "pesawat2":
-    B=clouds(3)
+    B=(eff.minimal||TRANSPARENT_BG?"":'<rect width="'+w+'" height="'+h+'" fill="'+vGrad(shade(cLast,26),c3)+'"/>')+clouds(3)
      +'<g transform="rotate(-8 '+cx+' '+cy+')">'
-     +'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(u*0.3)+'" ry="'+(u*0.07)+'" fill="'+cLast+'"'+st+op+'/>'
-     +'<polygon points="'+(cx-u*0.28)+','+(cy-u*0.02)+' '+(cx-u*0.36)+','+(cy-u*0.16)+' '+(cx-u*0.24)+','+(cy-u*0.15)+' '+(cx-u*0.18)+','+(cy-u*0.03)+'" fill="'+c1+'"'+st+'/>'
-     +'<polygon points="'+(cx-u*0.02)+','+(cy+u*0.03)+' '+(cx+u*0.08)+','+(cy+u*0.2)+' '+(cx+u*0.17)+','+(cy+u*0.19)+' '+(cx+u*0.1)+','+(cy+u*0.02)+'" fill="'+c0+'"'+st+'/>'
-     +'<polygon points="'+(cx-u*0.05)+','+(cy-u*0.05)+' '+(cx-u*0.14)+','+(cy-u*0.19)+' '+(cx-u*0.05)+','+(cy-u*0.18)+' '+(cx+u*0.04)+','+(cy-u*0.05)+'" fill="'+c0+'"'+st+'/>';
+     +'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(u*0.3)+'" ry="'+(u*0.07)+'" fill="'+rGrad(cLast,shade(cLast,-20))+'"'+st+op+'/>'+hl(cx-u*0.1,cy-u*0.02,u*0.08,u*0.015,0.5)
+     +'<polygon points="'+(cx-u*0.28)+','+(cy-u*0.02)+' '+(cx-u*0.36)+','+(cy-u*0.16)+' '+(cx-u*0.24)+','+(cy-u*0.15)+' '+(cx-u*0.18)+','+(cy-u*0.03)+'" fill="'+rGrad(c1,shade(c1,-25))+'"'+st+'/>'
+     +'<polygon points="'+(cx-u*0.02)+','+(cy+u*0.03)+' '+(cx+u*0.08)+','+(cy+u*0.2)+' '+(cx+u*0.17)+','+(cy+u*0.19)+' '+(cx+u*0.1)+','+(cy+u*0.02)+'" fill="'+rGrad(c0,shade(c0,-25))+'"'+st+'/>'
+     +'<polygon points="'+(cx-u*0.05)+','+(cy-u*0.05)+' '+(cx-u*0.14)+','+(cy-u*0.19)+' '+(cx-u*0.05)+','+(cy-u*0.18)+' '+(cx+u*0.04)+','+(cy-u*0.05)+'" fill="'+rGrad(c0,shade(c0,-25))+'"'+st+'/>';
     for(var wd=0;wd<6;wd++)B+='<circle cx="'+(cx-u*0.05+wd*u*0.055)+'" cy="'+(cy-u*0.015)+'" r="'+(u*0.014)+'" fill="'+c3+'"/>';
     B+='</g>';
     break;
@@ -3390,15 +3467,16 @@ function drawSubject(subj,r,w,h,pal,eff,label){
     B=backdrop()
      +'<path d="M'+(w*0.14)+','+(h*0.72)+' Q'+(w*0.34)+','+(h*0.42)+' '+(w*0.52)+','+(h*0.62)+' Q'+(w*0.66)+','+(h*0.78)+' '+(w*0.74)+','+(h*0.5)+'" fill="none" stroke="'+c0+'" stroke-width="'+(u*0.055)+'" stroke-linecap="round"/>'
      +'<path d="M'+(w*0.14)+','+(h*0.72)+' Q'+(w*0.34)+','+(h*0.42)+' '+(w*0.52)+','+(h*0.62)+' Q'+(w*0.66)+','+(h*0.78)+' '+(w*0.74)+','+(h*0.5)+'" fill="none" stroke="'+c1+'" stroke-width="'+(u*0.02)+'" stroke-linecap="round" stroke-dasharray="'+(u*0.03)+' '+(u*0.045)+'" opacity="0.8"/>'
-     +'<circle cx="'+(w*0.77)+'" cy="'+(h*0.44)+'" r="'+(u*0.075)+'" fill="'+c0+'"'+st+op+'/>'
+     +'<circle cx="'+(w*0.77)+'" cy="'+(h*0.44)+'" r="'+(u*0.075)+'" fill="'+rGrad(c0,shade(c0,-30))+'"'+st+op+'/>'
      +'<polygon points="'+(w*0.74)+','+(h*0.38)+' '+(w*0.72)+','+(h*0.28)+' '+(w*0.79)+','+(h*0.35)+'" fill="'+c2+'"'+st+'/>'
      +'<polygon points="'+(w*0.8)+','+(h*0.47)+' '+(w*0.88)+','+(h*0.45)+' '+(w*0.81)+','+(h*0.52)+'" fill="'+c0+'"'+st+'/>'
      +'<circle cx="'+(w*0.79)+'" cy="'+(h*0.42)+'" r="'+(u*0.013)+'" fill="'+cLast+'"/>'
+     +eyeHi(w*0.79+u*0.004,h*0.42-u*0.004,u*0.004)
      +'<path d="M'+(w*0.85)+','+(h*0.5)+' Q'+(w*0.9)+','+(h*0.55)+' '+(w*0.87)+','+(h*0.6)+'" fill="none" stroke="'+c1+'" stroke-width="'+(u*0.012)+'" stroke-linecap="round"/>'
      +'<polygon points="'+(w*0.13)+','+(h*0.74)+' '+(w*0.06)+','+(h*0.68)+' '+(w*0.08)+','+(h*0.8)+'" fill="'+c1+'"'+st+'/>';
     break;
    case "hutan":
-    B='<circle cx="'+(w*0.82)+'" cy="'+(h*0.15)+'" r="'+(u*0.06)+'" fill="'+c2+'"'+st+'/>'+hills(c2,c1);
+    B=subjDisc(w*0.82,h*0.15,u*0.06,c2)+hills(c2,c1);
     [[0.16,0.8,1.3],[0.34,0.86,1.7],[0.55,0.8,1.2],[0.72,0.88,1.8],[0.9,0.82,1.3]].forEach(function(t2,ti){
       var tx=w*t2[0],ty=h*t2[1],ts=t2[2],tc=ti%2?c0:c1;
       B+='<g transform="translate('+tx.toFixed(0)+' '+ty.toFixed(0)+') scale('+ts+')"><rect x="-6" y="-34" width="12" height="36" fill="'+c0+'"/><polygon points="0,-120 -34,-52 34,-52" fill="'+tc+'"'+st+'/><polygon points="0,-92 -30,-34 30,-34" fill="'+tc+'"'+st+'/></g>';});
@@ -3488,7 +3566,7 @@ function cloneEff(eff){var o={};for(var k in eff)o[k]=eff[k];return o;}
 function genPromptSVG(r,w,h,pal,uid,eff,subjId,spec,seed){
   var eff2=(spec&&spec.comp==="minimal")?cloneEff(eff):eff;
   if(eff2!==eff)eff2.minimal=true;
-  var body=drawSubject(subjId,r,w,h,pal,eff2,spec?spec.raw:"");
+  __gradDefs="";var body=drawSubject(subjId,r,w,h,pal,eff2,spec?spec.raw:"",spec?spec.time:null);
   var u=Math.min(w,h),cx=w/2,cy=h/2;
   if(spec){
     var sc=spec.poseScale||1;
@@ -3499,15 +3577,15 @@ function genPromptSVG(r,w,h,pal,uid,eff,subjId,spec,seed){
     if(spec.action==="berlari"||spec.action==="terbang"){var ml="";for(var m=0;m<3;m++)ml+='<path d="M'+(w*0.08)+' '+(cy-u*0.14+m*u*0.07)+' L'+(w*0.3)+' '+(cy-u*0.14+m*u*0.07)+'" stroke="'+pal[pal.length-1]+'" stroke-width="4" opacity="0.5" stroke-linecap="round"/>';body=ml+body;}
     if(spec.count>=2){
       var r2=new RNG((seed||1)+77);
-      var mini=drawSubject(subjId,r2,w,h,pal,eff2,spec?spec.raw:"");
+      var mini=drawSubject(subjId,r2,w,h,pal,eff2,spec?spec.raw:"",spec?spec.time:null);
       var mx=cx+u*0.42,my=cy+u*0.30;
       body+='<g transform="translate('+mx.toFixed(0)+' '+my.toFixed(0)+') scale(0.42) translate('+(-cx)+' '+(-cy)+')">'+mini+'</g>';
-      if(spec.count>=3){var r3=new RNG((seed||1)+177);var mini2=drawSubject(subjId,r3,w,h,pal,eff2,spec?spec.raw:"");var mx2=cx-u*0.44,my2=cy+u*0.32;body+='<g transform="translate('+mx2.toFixed(0)+' '+my2.toFixed(0)+') scale(0.38) translate('+(-cx)+' '+(-cy)+')">'+mini2+'</g>';}
+      if(spec.count>=3){var r3=new RNG((seed||1)+177);var mini2=drawSubject(subjId,r3,w,h,pal,eff2,spec?spec.raw:"",spec?spec.time:null);var mx2=cx-u*0.44,my2=cy+u*0.32;body+='<g transform="translate('+mx2.toFixed(0)+' '+my2.toFixed(0)+') scale(0.38) translate('+(-cx)+' '+(-cy)+')">'+mini2+'</g>';}
     }
-    body+=settingOverlay(spec,r,w,h,pal)+timeOverlay(spec,r,w,h,pal);
+    body+=settingOverlay(spec,r,w,h,pal)+timeOverlay(spec,r,w,h,pal,eff2.minimal||TRANSPARENT_BG);
   }
   var bg=eff.bg||pal[pal.length-1];
-  var svg=svgDoc(w,h,uid,"",body,bg);
+  var svg=svgDoc(w,h,uid,__gradDefs,body,bg);
   return injectOverlay(svg,r,w,h,eff,pal);
 }
 
@@ -3840,10 +3918,43 @@ function svgToEps10(svg,opts){
         var g=gid?grads[gid[1]]:null;
         if(!g){warn("Gradien "+fillAttr+" tidak ditemukan di defs - dipakai warna hitam");emitPath(m,parsed.segs);emit("0 0 0 setrgbcolor");emit(attrs["fill-rule"]==="evenodd"?"eofill":"fill")}
         else if(g.kind==="linearGradient"){
-          var mid=epsGradientMid(g);
-          warn("Gradien linear diganti warna rata-rata titik tengahnya (flatten EPS 10)");
-          var col=paintColor(mid,alpha*fillOp);
-          emitPath(m,parsed.segs);emit(epsRgb(col)+" setrgbcolor");emit(attrs["fill-rule"]==="evenodd"?"eofill":"fill");
+          warn("Gradien linear didekati dengan 10 pita warna bertahap terpotong bentuk (flatten EPS 10)");
+          var bb=epsSegsBBox(parsed.segs);
+          /* Titik ujung vektor gradien dalam koordinat lokal bentuk. */
+          var useUser=g.attrs.gradientUnits==="userSpaceOnUse";
+          function gv(v,def){var f=parseFloat(v);if(isNaN(f))return def;return String(v).indexOf("%")>=0?f/100:f}
+          var gx1=gv(g.attrs.x1,0),gy1=gv(g.attrs.y1,0),gx2=gv(g.attrs.x2,1),gy2=gv(g.attrs.y2,0);
+          var P1,P2;
+          if(useUser){P1={x:gx1,y:gy1};P2={x:gx2,y:gy2}}
+          else{P1={x:bb.x+gx1*bb.w,y:bb.y+gy1*bb.h};P2={x:bb.x+gx2*bb.w,y:bb.y+gy2*bb.h}}
+          var vx=P2.x-P1.x,vy=P2.y-P1.y,vlen=Math.sqrt(vx*vx+vy*vy);
+          if(vlen<0.001){
+            var mid0=epsGradientMid(g).color;
+            var col0=paintColor(mid0,alpha*fillOp);
+            emitPath(m,parsed.segs);emit(epsRgb(col0)+" setrgbcolor");emit(attrs["fill-rule"]==="evenodd"?"eofill":"fill");
+          }else{
+            var ux=vx/vlen,uy=vy/vlen,nx=-uy,ny=ux;
+            var ext=Math.sqrt(bb.w*bb.w+bb.h*bb.h)/2+1;
+            var eoClip=attrs["fill-rule"]==="evenodd";
+            for(var bi=0;bi<10;bi++){
+              var t0=bi/10,t1=(bi+1)/10,tm2=(t0+t1)/2;
+              var gc2=epsGradientAt(g,tm2);
+              var aEff=alpha*fillOp*gc2.opacity;
+              if(aEff<0.02)continue;
+              var bcol=epsBlend(gc2.color,bgColor,aEff);
+              var ax=P1.x+vx*t0,ay=P1.y+vy*t0,bx=P1.x+vx*t1,by=P1.y+vy*t1;
+              gsave();
+              emitPath(m,parsed.segs);emit(eoClip?"eoclip":"clip");emit("newpath");
+              var p0=xpt(m,ax-nx*ext,ay-ny*ext),p1=xpt(m,ax+nx*ext,ay+ny*ext),p2=xpt(m,bx+nx*ext,by+ny*ext),p3=xpt(m,bx-nx*ext,by-ny*ext);
+              emit(epsFmt(p0[0])+" "+epsFmt(p0[1])+" moveto");
+              emit(epsFmt(p1[0])+" "+epsFmt(p1[1])+" lineto");
+              emit(epsFmt(p2[0])+" "+epsFmt(p2[1])+" lineto");
+              emit(epsFmt(p3[0])+" "+epsFmt(p3[1])+" lineto");
+              emit("closepath");
+              emit(epsRgb(bcol)+" setrgbcolor");emit("fill");
+              grestore();
+            }
+          }
         }else{
           warn("Gradien radial didekati dengan 12 pita warna konsentris (flatten EPS 10)");
           var bb=epsSegsBBox(parsed.segs);
